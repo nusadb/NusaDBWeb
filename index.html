@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/style.css?v=20261029r5" />
+<link rel="stylesheet" href="css/style.css?v=20261103h" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -50,14 +50,14 @@
 <!-- ================================================================ hero -->
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-in">
-    <h1 id="hero-title">Relational SQL on one machine<span class="tp">,</span> from the wire protocol down to the <em>8&nbsp;KiB page</em><span class="tp">.</span></h1>
+    <h1 id="hero-title">Relational SQL on one machine<span class="tp">,</span> from the wire protocol down to the 8&nbsp;KiB page<span class="tp">.</span></h1>
     <div class="hero-row">
-      <p class="lede">
-        One server binary, written in Rust, that keeps rows in the leaves of a clustered B+tree,
-        returns from <code>COMMIT</code> once a checksummed redo log is on disk, and speaks its own
-        wire protocol to drivers in eight languages.
-      </p>
-      <div class="hero-act">
+      <div class="hero-copy">
+        <p class="lede">
+          One server binary, written in Rust. Rows live in the leaves of a clustered B+tree,
+          <code>COMMIT</code> returns once a checksummed redo log is on disk, and drivers in eight
+          languages speak its own wire protocol.
+        </p>
         <div class="actions">
           <a class="btn btn-primary" href="docs/getting-started.html">Get started</a>
           <a class="btn btn-line" href="https://github.com/nusadb/nusadb">
@@ -65,12 +65,114 @@
             Source on GitHub
           </a>
         </div>
-        <div class="code cmd" aria-label="Run the container image">
-<pre><span class="p">$ </span>docker run -d --name nusadb -p 5678:5678 -v nusadb-data:/var/lib/nusadb -e NUSADB_USER=app -e NUSADB_PASSWORD=change-me nusadb/nusadb:0.1.0-beta.16</pre>
-          <div class="code-bar"><button class="copy" type="button"><em>Copy</em></button></div>
+        <div class="code cmd">
+          <div class="code-bar"><span>or run the container image</span><button class="copy" type="button"><em>Copy</em></button></div>
+<pre><span class="p">$ </span>docker run -d --name nusadb -p 5678:5678 \
+    -v nusadb-data:/var/lib/nusadb \
+    -e NUSADB_USER=app \
+    -e NUSADB_PASSWORD=change-me \
+    nusadb/nusadb:0.1.0-beta.16</pre>
         </div>
       </div>
+
+      <!-- Two nusadb-cli sessions against one server, captured from the release
+           build. Within a row, session 1 ran first. Only the connection banner
+           is left out. -->
+      <figure class="skew" aria-labelledby="skew-cap">
+        <div class="skew-head">
+          <b>Write skew, refused at commit</b>
+          <span>two <code>nusadb-cli</code> sessions, <code>SERIALIZABLE</code></span>
+        </div>
+        <table class="skew-t">
+          <thead>
+            <tr><td></td><th scope="col"><i class="s1" aria-hidden="true"></i>session 1</th><th scope="col"><i class="s2" aria-hidden="true"></i>session 2</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">begin</th>
+              <td data-s="session 1"><pre><span class="p">nusa&gt;</span> BEGIN
+<span class="p">  ...&gt;</span> ISOLATION LEVEL SERIALIZABLE;
+<span class="o">BEGIN</span></pre></td>
+              <td data-s="session 2"><pre><span class="p">nusa&gt;</span> BEGIN
+<span class="p">  ...&gt;</span> ISOLATION LEVEL SERIALIZABLE;
+<span class="o">BEGIN</span></pre></td>
+            </tr>
+            <tr>
+              <th scope="row">read</th>
+              <td data-s="session 1"><pre><span class="p">nusa&gt;</span> SELECT count(*) FROM oncall
+<span class="p">  ...&gt;</span> WHERE on_shift;
+<span class="o">count
+-----
+2
+SELECT 1</span></pre></td>
+              <td data-s="session 2"><pre><span class="p">nusa&gt;</span> SELECT count(*) FROM oncall
+<span class="p">  ...&gt;</span> WHERE on_shift;
+<span class="o">count
+-----
+2
+SELECT 1</span></pre></td>
+            </tr>
+            <tr>
+              <th scope="row">write</th>
+              <td data-s="session 1"><pre><span class="p">nusa&gt;</span> UPDATE oncall SET on_shift = false
+<span class="p">  ...&gt;</span> WHERE doctor = <span class="s">'ana'</span>;
+<span class="o">UPDATE 1</span></pre></td>
+              <td data-s="session 2"><pre><span class="p">nusa&gt;</span> UPDATE oncall SET on_shift = false
+<span class="p">  ...&gt;</span> WHERE doctor = <span class="s">'budi'</span>;
+<span class="o">UPDATE 1</span></pre></td>
+            </tr>
+            <tr>
+              <th scope="row">commit</th>
+              <td data-s="session 1"><pre><span class="p">nusa&gt;</span> COMMIT;
+<span class="o">COMMIT</span></pre></td>
+              <td data-s="session 2" class="refused"><pre><span class="p">nusa&gt;</span> COMMIT;
+<span class="e">ERROR 40001: serialization conflict; transaction TxnId(7) must retry</span></pre></td>
+            </tr>
+          </tbody>
+        </table>
+        <figcaption id="skew-cap">
+          Two doctors start on shift. Each session sees two and takes one off; the second
+          <code>COMMIT</code> is refused, so one stays on call. In each row session&nbsp;1 ran first.
+          Output unedited apart from the connection banner. <a href="docs/transactions.html#the-retry-loop-required-discipline">Retrying a <code>40001</code></a>
+        </figcaption>
+      </figure>
     </div>
+  </div>
+</section>
+
+<!-- ================================================================ fit -->
+<section class="sec" id="fit" aria-labelledby="fit-title">
+  <div class="wrap sec-in side">
+    <header>
+      <span class="eyebrow">Fit</span>
+      <h2 id="fit-title">One server, one disk, one SQL database you can reason about</h2>
+      <p class="lede">
+        For applications on a single host that want ordinary relational guarantees from it.
+        It is not a cluster, so the second list matters as much as the first.
+      </p>
+      <p style="margin-top:24px"><a class="more" href="docs/limits.html">Limits and capacity, in full</a></p>
+    </header>
+    <div class="fit-cards">
+      <div class="card">
+        <p class="fit-h">Fits today</p>
+        <ul class="fitlist yes">
+            <li>An application database on one host, with <code>SERIALIZABLE</code> available per transaction when a race would be expensive.</li>
+            <li>Data larger than memory. Table and index pages are cached, evicted and spilled under <code>--max-resident-bytes</code>.</li>
+            <li>Reporting next to transactions: window functions, recursive CTEs, grouping sets, and sorts, joins and aggregates that spill to disk instead of failing.</li>
+            <li>Search without another service: full-text in the <code>simple</code>, <code>english</code> and <code>indonesian</code> configurations, and <code>VECTOR(n)</code> with an HNSW index.</li>
+            <li>Operators who want encryption at rest, scheduled backups and point-in-time restore from flags on the server binary.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <p class="fit-h no">Does not fit yet</p>
+        <ul class="fitlist no">
+            <li>Failover without a person. There is no clustering. A read-only standby follows the primary and is promoted by restarting it without <code>--standby-from</code>.</li>
+            <li>A standby that must trail by seconds. Log segments reach the archive when the primary checkpoints, so the standby lags by that cadence.</li>
+            <li>Tools that speak another database's protocol. NusaDB has its own; use one of the eight drivers or <code>nusadb-cli</code>.</li>
+            <li>Vector indexes larger than RAM. HNSW graphs are held in memory whatever the page-cache bound.</li>
+            <li>Named time zones and locale collations. <code>SET TIME ZONE</code> takes UTC or a fixed offset, and text compares by bytes.</li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
@@ -91,7 +193,7 @@
     <!-- Fig. 1: the one animated drawing on the site. Without script or with
          reduced motion, it stays in its pre-checkpoint state. -->
     <figure class="fig logfig" id="logfig" aria-labelledby="fig1-cap">
-      <div class="fig-frame on-navy">
+      <div class="fig-frame">
         <div class="fig-head">
           <span><b>Fig. 1</b> &nbsp;Write path of one database directory</span>
           <span class="state" id="lfState" aria-live="polite">2 transactions committed, checkpoint pending</span>
@@ -207,43 +309,6 @@
       </div>
       <figcaption id="fig1-cap"><b>Fig. 1</b>Records are buffered and written with the commit, whose fsync is the durability point. Changed pages stay in the page cache; table pages reach disk only through a checkpoint, which copies them into a new segment, publishes an image naming every live page, and truncates the log to zero bytes. On restart the engine opens the image, loads pages as queries touch them, and replays only the log written after it.</figcaption>
     </figure>
-  </div>
-</section>
-
-<!-- ================================================================ fit -->
-<section class="sec" id="fit" aria-labelledby="fit-title">
-  <div class="wrap sec-in side">
-    <header>
-      <span class="eyebrow">Fit</span>
-      <h2 id="fit-title">One server, one disk, one SQL database you can reason about</h2>
-      <p class="lede">
-        For applications on a single host that want ordinary relational guarantees from it.
-        It is not a cluster, so the second list matters as much as the first.
-      </p>
-      <p style="margin-top:24px"><a class="more" href="docs/limits.html">Limits and capacity, in full</a></p>
-    </header>
-    <div class="fit-cards">
-      <div class="card">
-        <p class="fit-h">Fits today</p>
-        <ul class="fitlist yes">
-            <li>An application database on one host, with <code>SERIALIZABLE</code> available per transaction when a race would be expensive.</li>
-            <li>Data larger than memory. Table and index pages are cached, evicted and spilled under <code>--max-resident-bytes</code>.</li>
-            <li>Reporting next to transactions: window functions, recursive CTEs, grouping sets, and sorts, joins and aggregates that spill to disk instead of failing.</li>
-            <li>Search without another service: full-text in the <code>simple</code>, <code>english</code> and <code>indonesian</code> configurations, and <code>VECTOR(n)</code> with an HNSW index.</li>
-            <li>Operators who want encryption at rest, scheduled backups and point-in-time restore from flags on the server binary.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <p class="fit-h no">Does not fit yet</p>
-        <ul class="fitlist no">
-            <li>Failover without a person. There is no clustering. A read-only standby follows the primary and is promoted by restarting it without <code>--standby-from</code>.</li>
-            <li>A standby that must trail by seconds. Log segments reach the archive when the primary checkpoints, so the standby lags by that cadence.</li>
-            <li>Tools that speak another database's protocol. NusaDB has its own; use one of the eight drivers or <code>nusadb-cli</code>.</li>
-            <li>Vector indexes larger than RAM. HNSW graphs are held in memory whatever the page-cache bound.</li>
-            <li>Named time zones and locale collations. <code>SET TIME ZONE</code> takes UTC or a fixed offset, and text compares by bytes.</li>
-        </ul>
-      </div>
-    </div>
   </div>
 </section>
 
@@ -859,6 +924,6 @@ cd nusadb-v0.1.0-beta.14-$TARGET
   </div>
 </footer>
 
-<script src="js/main.js?v=20261029r5"></script>
+<script src="js/main.js?v=20261103h"></script>
 </body>
 </html>

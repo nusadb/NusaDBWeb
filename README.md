@@ -37,14 +37,12 @@ npx serve .
 
 The brand palette has five colours: navy `#293681`, blue `#4274D9`, light blue `#95CCDD`,
 pale mint `#D0E7E6` and a very light blue `#E3F2FD`. The page is white. Navy is for headings,
-key figures and the panels that show the product itself: the terminal in the hero, code blocks
-and the write-path figure. Blue is the accent for buttons, links, focus and chart marks; the
+key figures and code blocks. Blue is the accent for buttons, links, focus and chart marks; the
 button uses `#3d6dd3`, the nearest shade of it that carries white text at AA. Mint and light
 blue appear only as small accents (diagram fills, a badge, a chart series), and `#E3F2FD` is used
 for hover and selected states and for the one quiet section, Install. Every other value is a tint
 or shade of those five, except one amber used only for caution notes and error output. Every
-colour is a token on `:root`, redefined for the dark theme (navy-black grounds), and a navy
-panel (`.on-navy`) redefines the tokens again so code and diagrams repaint themselves on it.
+colour is a token on `:root`, redefined for the dark theme (navy-black grounds).
 Contrast ratios are listed at the top of `css/style.css`. The page follows the operating
 system's colour scheme, and the toggle overrides it and is remembered in `localStorage`.
 
@@ -65,8 +63,11 @@ through a write, a commit and a checkpoint, has pause and step buttons, starts o
 screen, and stays still when the reader prefers reduced motion. Every page works without
 JavaScript: tab panels then show one under another and the figure shows its pre-checkpoint state.
 
-Session output on the home page and in the docs was produced by the release binary and is pasted
-unedited, apart from trimmed `ls` columns. Measured numbers carry the date, the build and the
+The hero shows two `nusadb-cli` sessions against one server as a timeline: rows are steps,
+columns are sessions, and within a row session 1 ran first. It is a table on the page itself, set
+in hairlines rather than a terminal window, and on a phone it becomes one column. Session output on
+the home page and in the docs was produced by the release binary and is pasted unedited, apart from
+trimmed `ls` columns and the shell's connection banner. Measured numbers carry the date, the build and the
 machine they were measured on.
 
 ## Editing

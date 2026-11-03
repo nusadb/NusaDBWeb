@@ -1,7 +1,8 @@
 /* NusaDB site
    ---------------------------------------------------------------------------
    Light and clean: a white page, navy type, one blue accent, and navy panels
-   only where the product itself is shown (the terminal, code, Fig. 1).
+   only for code blocks. The hero's session transcript and every figure sit on
+   the page itself, drawn with hairlines.
 
    Brand palette (five colours; every other value is a tint or shade of them):
      navy        #293681  headings, the logo body, key figures
@@ -26,10 +27,12 @@
                           large text) and non-text marks only
      on ice #E3F2FD       ink 14.7 · navy 9.5 · ink-2 7.8 · ink-3 5.2 · link 5.5
      on mint #D0E7E6      navy 8.4 · ink-3 4.6
+     on amber tint        #fdf7ea (the refused commit in the hero): amber 5.6 ·
+                          navy 10.1 · ink-3 5.6; dark #221f3a: amber 9.6 · ink-3 6.4
      button               white on #3d6dd3 4.9, hover white on #2f5bbd 6.3
      panel #1a2260        text #e8ecf8 12.3 · notes #a7b1dc 6.9 · comments
-     (terminal, code,     #9aa3d0 5.9 · keywords #95CCDD 8.3 · literals
-      Fig. 1)             #b9cdf7 8.2 (on #1f2a6b) · errors #f0c27a 7.9 · mint 10.2
+     (code blocks)        #9aa3d0 5.9 · keywords #95CCDD 8.3 · literals
+                          #b9cdf7 8.2 (on #1f2a6b) · errors #f0c27a 7.9 · mint 10.2
      dark ground #0f1433  ink #e8ecf8 15.2 · ink-2 #c3cae6 11.1 · ink-3 #9aa3d0
                           7.3 · link #95CCDD 10.2 · amber #f0c27a 10.9
      dark surface #141a40 ink 14.2 · ink-3 6.8 · link 9.6
@@ -87,6 +90,7 @@
 
   --warn: #8a5a00;
   --warn-line: #d9b25c;
+  --warn-bg: #fdf7ea;
 
   --panel: #1a2260;
   --panel-bar: #212a6c;
@@ -153,7 +157,7 @@
   --link: var(--sky); --link-hover: #ffffff; --accent: var(--sky); --select: #2a3f7a;
   --icode-bg: #1b2457; --icode-ink: #e8ecf8; --pill-bg: #1b2457; --pill-ink: #ffffff;
   --shadow: none; --shadow-panel: 0 24px 48px -24px rgba(0, 0, 0, .6);
-  --warn: #f0c27a; --warn-line: #8a6a2a;
+  --warn: #f0c27a; --warn-line: #8a6a2a; --warn-bg: #221f3a;
   --panel: #1a2260; --panel-bar: #1f2868; --panel-line: #2c3678;
   --d-stroke: #9aa3d0; --d-fill: #141a40; --d-fill-2: #1b2457; --d-brand: var(--sky);
   --d-brand-fill: #22306f; --d-blue-fill: #163563; --signal: var(--mint); --signal-line: var(--mint);
@@ -169,28 +173,13 @@
     --link: var(--sky); --link-hover: #ffffff; --accent: var(--sky); --select: #2a3f7a;
     --icode-bg: #1b2457; --icode-ink: #e8ecf8; --pill-bg: #1b2457; --pill-ink: #ffffff;
     --shadow: none; --shadow-panel: 0 24px 48px -24px rgba(0, 0, 0, .6);
-    --warn: #f0c27a; --warn-line: #8a6a2a;
+    --warn: #f0c27a; --warn-line: #8a6a2a; --warn-bg: #221f3a;
     --panel: #1a2260; --panel-bar: #1f2868; --panel-line: #2c3678;
     --d-stroke: #9aa3d0; --d-fill: #141a40; --d-fill-2: #1b2457; --d-brand: var(--sky);
     --d-brand-fill: #22306f; --d-blue-fill: #163563; --signal: var(--mint); --signal-line: var(--mint);
     --signal-soft: #163563; --dirty-fill: var(--blue); --dirty-line: var(--mint);
     --mark-body: var(--blue-btn); --mark-top: var(--sky); --mark-band: #0f1433;
   }
-}
-
-/* A navy panel redefines the tokens, so code, diagrams and controls inside
-   it repaint themselves. Used for the terminal and Fig. 1 only. */
-.on-navy {
-  --bg: var(--panel); --surface: var(--panel); --raised: var(--panel-bar);
-  --ink: #e8ecf8; --ink-2: var(--code-note); --ink-3: var(--code-note); --heading: #ffffff;
-  --line: var(--panel-line); --line-2: var(--panel-line);
-  --link: var(--sky); --link-hover: #ffffff; --accent: var(--sky);
-  --icode-bg: rgba(149, 204, 221, .14); --icode-ink: #ffffff;
-  --d-stroke: var(--sky); --d-fill: #263172; --d-fill-2: #1f2868;
-  --d-brand: var(--sky); --d-brand-fill: #1d4a85; --d-blue-fill: #1d4a85;
-  --signal: var(--mint); --signal-line: var(--mint); --signal-soft: #1d4a85;
-  --dirty-fill: var(--blue); --dirty-line: var(--mint);
-  background: var(--panel); color: var(--ink);
 }
 
 /* ---------- base ---------- */
@@ -207,7 +196,6 @@ img, svg { max-width: 100%; }
 a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { color: var(--link-hover); }
 :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
-.on-navy :focus-visible { outline-color: var(--sky); }
 ::selection { background: var(--select); }
 h1, h2, h3, h4 { margin: 0; color: var(--heading); font-family: var(--sans); }
 h1, h2 { font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
@@ -317,84 +305,81 @@ html.js #themeBtn { display: inline-grid; }
 
 /* ---------- hero ---------- */
 
-.hero-in { padding-top: 88px; padding-bottom: 0; }
-.hero h1 { font-size: var(--fs-3xl); line-height: 1.04; letter-spacing: -0.034em; max-width: 21ch; margin-bottom: 0; text-wrap: balance; }
-.hero h1 em { font-style: normal; }
+/* The headline runs the full width; under it, the pitch on the left and, on
+   the right, two real shell sessions laid out as a timeline. The hero ends
+   on a hairline instead of a panel, so the first screen is type and output. */
+.hero { border-bottom: 1px solid var(--line); }
+.hero-in { padding-top: 72px; padding-bottom: 72px; }
+.hero h1 { font-size: clamp(38px, 3.9vw, 56px); line-height: 1.06; letter-spacing: -0.032em; max-width: 31ch; margin-bottom: 0; text-wrap: balance; }
 /* Plus Jakarta Sans gives , and . a wide left side bearing that reads as a space at display sizes. */
 .tp { margin-left: -0.1em; }
-.hero-row { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px 64px; align-items: end; margin-top: 36px; }
-.hero .lede { font-size: 19px; line-height: 1.6; color: var(--ink-2); max-width: 54ch; margin: 0; }
+.hero-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px 56px; align-items: start; margin-top: 44px; }
+.hero-copy { display: grid; gap: 24px; justify-items: start; min-width: 0; padding-top: 4px; }
+.hero .lede { font-size: 18px; line-height: 1.62; color: var(--ink-2); max-width: 46ch; margin: 0; }
 .hero .lede code { font-size: .82em; }
-.hero-act { display: grid; gap: 16px; justify-items: start; }
-.pill {
-  display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 6px; margin-bottom: 26px;
-  border: 1px solid var(--line); border-radius: 999px; background: var(--surface);
-  font: 500 14px/1.3 var(--sans); color: var(--ink-2); text-decoration: none;
-}
-.pill b { font: 600 12px/1 var(--mono); color: var(--pill-ink); background: var(--pill-bg); padding: 5px 8px; border-radius: 999px; }
-a.pill:hover { border-color: var(--line-3); color: var(--heading); }
+.hero .actions { margin-top: 4px; }
 
-/* the one-line install command */
+/* the install command, one flag per line so it fits the column unclipped */
 .code.cmd {
-  display: flex; align-items: center; gap: 6px; width: 100%; margin: 0;
-  background: var(--raised); border: 1px solid var(--line); border-radius: 12px; box-shadow: none;
+  width: 100%; margin: 4px 0 0; background: var(--raised); border: 1px solid var(--line);
+  border-radius: 8px; box-shadow: none; overflow: hidden;
 }
-.code.cmd pre {
-  flex: 1; min-width: 0; padding: 13px 4px 13px 16px; color: var(--ink); font-size: 13.5px; line-height: 1.5;
-  white-space: pre; overflow-x: auto; scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent);
+.code.cmd .code-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: 0; border-bottom: 1px solid var(--line); background: none; padding: 6px 8px 6px 14px; min-height: 0;
+  font: 500 13px/1.4 var(--sans); color: var(--ink-3);
 }
-.code.cmd pre::-webkit-scrollbar { display: none; }
-.code.cmd .p { color: var(--ink-3); }
-.code.cmd .code-bar { border: 0; background: none; padding: 0 8px 0 0; min-height: 0; }
+.code.cmd .code-bar span { font: 500 13px/1.4 var(--sans); color: var(--ink-3); }
+.code.cmd pre { margin: 0; padding: 12px 14px 14px; color: var(--ink); font-size: 12.5px; line-height: 1.6; white-space: pre; overflow-x: auto; }
+.code.cmd .p { color: var(--ink-3); user-select: none; -webkit-user-select: none; }
 html.js .code.cmd .copy { color: var(--ink-2); border-color: var(--line-3); background: var(--surface); }
 html.js .code.cmd .copy:hover { color: var(--heading); border-color: var(--d-stroke); }
 .code.cmd .copy[data-done="1"] { color: var(--blue-link); }
 
-/* the terminal: the hero's product visual */
-.term-wrap { margin-top: 64px; }
-.term { border-radius: var(--r-lg); overflow: hidden; box-shadow: var(--shadow-panel); border: 1px solid var(--panel-line); }
-.term-bar {
-  display: flex; align-items: center; gap: 14px; padding: 12px 18px;
-  background: var(--panel-bar); border-bottom: 1px solid var(--panel-line);
-  font: 500 13px/1.3 var(--mono); color: var(--code-note);
+/* Two sessions as a timeline: rows are steps, columns are sessions. Light
+   ground, hairlines, no window chrome: it reads as a printed transcript. */
+.skew { margin: 0; min-width: 0; }
+.skew-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px;
+  padding: 0 0 12px; border-bottom: 2px solid var(--heading);
+  font: 500 13.5px/1.4 var(--sans); color: var(--ink-3);
 }
-.term-bar .lights { display: inline-flex; gap: 6px; flex: none; }
-.term-bar .lights i { width: 10px; height: 10px; border-radius: 50%; background: #3a4585; display: block; }
-.term-bar .where { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.term-bar .where b { color: #ffffff; font-weight: 500; }
-.term-tabs { display: none; }
-html.js .term-tabs {
-  display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 8px 10px 0;
-  background: var(--panel-bar); border-bottom: 1px solid var(--panel-line);
+.skew-head b { font: 700 17px/1.3 var(--sans); color: var(--heading); letter-spacing: -0.015em; }
+.skew-head code { background: none; padding: 0; font-size: 12.5px; color: var(--ink-2); }
+.skew-t { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12.5px; }
+.skew-t thead td { width: 64px; }
+.skew-t thead th {
+  text-align: left; padding: 12px 14px 10px; border-bottom: 1px solid var(--line-3);
+  font: 500 12.5px/1.3 var(--mono); color: var(--ink-2); white-space: nowrap;
 }
-.term-tabs::-webkit-scrollbar { display: none; }
-.term-tabs button {
-  flex: none; font: 500 14px/1 var(--sans); color: var(--code-note); background: transparent;
-  border: 1px solid transparent; border-bottom: 0; border-radius: 8px 8px 0 0;
-  padding: 11px 16px 12px; cursor: pointer; white-space: nowrap; margin-bottom: -1px;
+.skew-t thead th + th { border-left: 1px solid var(--line); }
+.skew-t i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 8px; vertical-align: 0; }
+.skew-t i.s1 { background: var(--blue); }
+.skew-t i.s2 { background: var(--heading); }
+.skew-t tbody th {
+  text-align: left; vertical-align: top; padding: 12px 0 0;
+  font: 600 12.5px/20px var(--sans); color: var(--ink-3);
 }
-.term-tabs button:hover { color: #ffffff; }
-.term-tabs [aria-selected="true"] { color: #ffffff; background: var(--panel); border-color: var(--panel-line); }
-.term-panels { min-width: 0; }
-
-.term-panel { padding: 22px 26px 26px; position: relative; }
-.term-panel + .term-panel { border-top: 1px solid var(--panel-line); }
-html.js .term-panel + .term-panel { border-top: 0; }
-html.js .term-panel[hidden] { display: none; }
-.term-note { font-size: 15px; line-height: 1.6; color: var(--code-note); margin: 0 0 16px; max-width: 86ch; }
-.term-note .tag { font: 500 12.5px/1 var(--mono); color: var(--sky); margin-right: 8px; white-space: nowrap; }
-.term .code { margin: 0; border: 0; border-radius: 0; background: transparent; position: static; }
-.term .code-bar { position: absolute; top: 16px; right: 18px; border: 0; background: none; padding: 0; min-height: 0; }
-.term .code-bar span { display: none; }
-.term .code pre { padding: 0; font-size: 14px; line-height: 1.65; overflow-x: auto; }
-.term-note { padding-right: 72px; }
-
-/* the facts that sit under the terminal */
-.spec { margin: 28px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0 24px; }
-.spec > div { padding: 14px 0 0; border-top: 1px solid var(--line); min-width: 0; margin-bottom: 18px; }
-.spec dt { font: 500 13px/1.4 var(--sans); color: var(--ink-3); margin: 0 0 3px; }
-.spec dd { margin: 0; font: 600 15.5px/1.35 var(--sans); color: var(--heading); overflow-wrap: anywhere; letter-spacing: -0.01em; }
+.skew-t tbody td { vertical-align: top; padding: 10px 14px 12px; border-left: 1px solid var(--line); }
+.skew-t tbody tr + tr > * { border-top: 1px dashed var(--line-3); }
+.skew-t tbody tr:hover td { background: none; }
+.skew-t pre {
+  margin: 0; font: 400 12.5px/20px var(--mono); color: var(--heading);
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.skew-t .p { color: var(--ink-3); user-select: none; -webkit-user-select: none; }
+.skew-t .o { color: var(--ink-2); }
+.skew-t .s { color: var(--link); }
+.skew-t td.refused { background: var(--warn-bg); box-shadow: inset 2px 0 0 var(--warn-line); }
+.skew-t tbody tr:hover td.refused { background: var(--warn-bg); }
+.skew-t .e { color: var(--warn); font-weight: 500; }
+.skew figcaption {
+  margin-top: 0; padding-top: 12px; border-top: 1px solid var(--line-3);
+  font-size: 14px; line-height: 1.6; color: var(--ink-2); max-width: 78ch;
+}
+.skew figcaption a { font-weight: 600; white-space: nowrap; }
+.skew figcaption a::after { content: " \2192"; }
+.skew figcaption a code { color: inherit; }
 
 /* ---------- figures ---------- */
 
@@ -410,9 +395,6 @@ html.js .term-panel[hidden] { display: none; }
 .fig svg { display: block; width: 100%; height: auto; }
 .fig figcaption { font-size: 15px; line-height: 1.6; color: var(--ink-2); padding: 16px 2px 0; max-width: 82ch; }
 .fig figcaption b { font-weight: 650; color: var(--heading); margin-right: 8px; }
-.fig-frame.on-navy { border-color: var(--panel-line); box-shadow: var(--shadow-panel); }
-.fig-frame.on-navy .fig-head { color: var(--code-note); padding: 16px 24px 4px; }
-.fig-frame.on-navy .fig-head b { color: #ffffff; }
 
 /* SVG drawing vocabulary: classes, so every ground comes from the tokens.
    Field and file names stay in mono; descriptions are in the text face. */
@@ -439,16 +421,12 @@ html.js .term-panel[hidden] { display: none; }
 .d-dirty { fill: var(--dirty-fill); stroke: var(--dirty-line); stroke-width: 1.5; }
 .d-clean { fill: var(--d-fill-2); stroke: var(--d-stroke); stroke-width: 1; }
 .fig rect.d-box, .fig rect.d-box-2, .fig rect.d-box-brand, .fig rect.d-box-blue, .fig rect.d-box-sig, .fig rect.d-dirty, .fig rect.d-clean { rx: 4px; }
-.on-navy .d-clean, .on-navy .d-box-2 { stroke: rgba(149, 204, 221, .55); }
-.on-navy .d-tick, .on-navy .d-line { stroke: rgba(149, 204, 221, .7); }
 
 /* ---------- Fig. 1, the write path ---------- */
 
 .logfig .fig-scroll svg { min-width: 760px; }
-.logfig .state { font: 500 13px/1.4 var(--sans); color: var(--code-note); }
-.logfig .state b { color: var(--mint); font-weight: 650; }
-.prose .logfig .state { color: var(--ink-3); }
-.prose .logfig .state b { color: var(--signal); }
+.logfig .state { font: 500 13px/1.4 var(--sans); color: var(--ink-3); }
+.logfig .state b { color: var(--signal); font-weight: 650; }
 .logfig .ctl { display: none; }
 html.js .logfig .ctl { display: inline-flex; gap: 6px; align-items: center; }
 .ctl button {
@@ -777,7 +755,6 @@ tbody tr:hover td { background: var(--raised); }
   .side > header { position: static; }
   .side > header h2 { max-width: 22ch; }
   .stack, .numbers { gap: 40px; }
-  .spec { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 24px; }
@@ -813,18 +790,21 @@ tbody tr:hover td { background: var(--raised); }
 }
 @media (max-width: 640px) {
   :root { --gutter: 16px; --fs-base: 16px; --sec-pad: 80px; }
-  .hero-in { padding-top: 48px; }
-  .hero h1 { font-size: 40px; letter-spacing: -0.04em; }
+  .hero-in { padding-top: 40px; padding-bottom: 48px; }
+  .hero h1 { font-size: 36px; letter-spacing: -0.035em; }
   .hero .lede { font-size: 17px; }
-  .hero-row { margin-top: 24px; }
+  .hero-row { margin-top: 24px; gap: 48px; }
+  /* the timeline becomes one column: each step, then each session in turn */
+  .skew-t, .skew-t tbody, .skew-t tr, .skew-t tbody th, .skew-t tbody td { display: block; }
+  .skew-t thead { display: none; }
+  .skew-t tbody tr + tr > * { border-top: 0; }
+  .skew-t tbody th { padding: 14px 0 6px; border-top: 1px dashed var(--line-3); }
+  .skew-t tbody tr:first-child th { border-top: 0; }
+  .skew-t tbody td { border-left: 2px solid var(--blue); border-bottom: 0; padding: 4px 12px 6px; margin-bottom: 10px; }
+  .skew-t tbody td + td { border-left-color: var(--heading); }
+  .skew-t td.refused { box-shadow: none; border-left-color: var(--warn-line); }
+  .skew-t td[data-s]::before { content: attr(data-s); display: block; font: 500 12px/18px var(--mono); color: var(--ink-3); margin-bottom: 2px; }
   .actions .btn { flex: 1 1 auto; justify-content: center; }
-  .term-wrap { margin-top: 44px; }
-  .term-panel { padding: 18px 16px 20px; }
-  .term-note { padding-right: 0; margin-top: 36px; font-size: 14.5px; }
-  .term .code-bar { top: 14px; right: 14px; }
-  .term .code pre { font-size: 12.5px; }
-  .term-bar .lights { display: none; }
-  .spec { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 16px; }
   .sec h2 { font-size: 31px; }
   .sec .lede { font-size: 17px; }
   .sec-head { margin-bottom: 36px; }
@@ -868,5 +848,4 @@ tbody tr:hover td { background: var(--raised); }
 .pair p { color: var(--ink-2); }
 .kill { margin-top: 96px; }
 .kill p { color: var(--ink-2); }
-.beta { margin: 0; font-size: 14.5px; color: var(--ink-3); }
 @media (max-width: 1080px) { .pair { grid-template-columns: minmax(0, 1fr); } }
