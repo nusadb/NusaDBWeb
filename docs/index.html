@@ -67,15 +67,15 @@
 <li><a href="https://hub.docker.com/r/nusadb/nusadb">Container image</a></li>
 <li><a href="https://github.com/nusadb/nusadb/releases">Release archives</a></li>
 </ul>
-<p class="side-ver">Documents <b>0.1.0-beta.16</b><br />engine db799f1</p>
+<p class="side-ver">Documents <b>0.1.0-beta.18</b><br />engine c7f0b90</p>
 </div>
     </aside>
 
     <main class="prose" id="main">
-      <p class="crumb">Documentation / 0.1.0-beta.16</p>
+      <p class="crumb">Documentation / 0.1.0-beta.18</p>
       <h1>NusaDB documentation</h1>
       <p class="summary">
-        Reference for NusaDB 0.1.0-beta.16, a single-node relational database written in Rust:
+        Reference for NusaDB 0.1.0-beta.18, a single-node relational database written in Rust:
         installing and running it, the SQL it accepts, transactions, clients and limits.
       </p>
 
@@ -85,8 +85,8 @@
         <a href="sql.html"><span>Reference</span><b>SQL reference</b>Types, statements and functions, each with an example run against this release; error codes; behaviour specific to NusaDB.</a>
         <a href="transactions.html"><span>Reference</span><b>Transactions</b>Isolation levels, conflicts and the retry loop, savepoints, locks, deferred constraints, cursors, two-phase commit.</a>
         <a href="clients.html"><span>Reference</span><b>Clients and protocol</b>The eight drivers with install commands and snippets, connection settings, TLS and SCRAM, notifications, bulk transfer.</a>
-        <a href="configuration.html"><span>Operating</span><b>Configuration</b>Every server flag, memory limits, the container image, systemd, TLS, metrics, encryption at rest, backup, restore, standby, upgrades.</a>
-        <a href="limits.html"><span>Operating</span><b>Limits and capacity</b>What still has to fit in memory, log growth, restart time, single-node limits, and what is not in this release.</a>
+        <a href="configuration.html"><span>Operating</span><b>Configuration</b>Every server flag, memory limits and how the budget is shared, the container image, systemd, TLS, metrics, encryption at rest, backup, restore, standby, upgrades.</a>
+        <a href="limits.html"><span>Operating</span><b>Limits and capacity</b>What still has to fit in memory, query memory and statement depth, log growth, restart time, single-node limits, and what is not in this release.</a>
         <a href="https://github.com/nusadb/nusadb/blob/master/docs/wire-protocol.md"><span>Protocol</span><b>Wire protocol specification</b>Frames, start-up and authentication, simple and extended query, COPY, notices: what a new client has to implement.</a>
       </div>
 
@@ -192,7 +192,7 @@
   <div class="wrap">
     <div class="foot-note">
       <a class="brand" href="../"><span>Nusa<b>DB</b></span></a>
-      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0. Version 0.1.0-beta.16.</p>
+      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0. Version 0.1.0-beta.18.</p>
       <p><a href="../">Home</a> · <a href="https://github.com/nusadb/nusadb">Source</a> · <a href="https://github.com/nusadb/nusadb/issues">Issues</a></p>
     </div>
   </div>
