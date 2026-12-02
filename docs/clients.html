@@ -61,7 +61,7 @@
 <li><a href="https://hub.docker.com/r/nusadb/nusadb">Container image</a></li>
 <li><a href="https://github.com/nusadb/nusadb/releases">Release archives</a></li>
 </ul>
-<p class="side-ver">Documents <b>0.1.0-beta.18</b><br />engine c7f0b90</p>
+<p class="side-ver">Documents <b>0.1.0-beta.19</b><br />engine 688fae7</p>
 </div>
     </aside>
     <main class="prose" id="main">
@@ -146,7 +146,7 @@ let rows = conn.query_params("SELECT id, email FROM customers WHERE country = $1
     }
 }</pre></div>
 <p>Django's tests get their own database through <code>CREATE DATABASE</code>, so <code>USER</code> needs the <code>CREATEDB</code> attribute (or is <code>nusadb-root</code>). Each package's README lists its full API and its known limits.</p>
-<p>Every driver uses prepared statements: the statement is parsed once and run with values for <code>$1..$n</code>, and the server caches the plan. The SQL spellings <code>PREPARE</code> / <code>EXECUTE</code> / <code>DEALLOCATE</code> also work on any connection, which is how <code>nusadb-cli</code> binds parameters. They, and the cursor statements <code>DECLARE</code>, <code>FETCH</code>, <code>MOVE</code> and <code>CLOSE</code>, work through the extended query protocol too, whatever the row limit and result formats: a <code>FETCH</code> or <code>EXECUTE</code> is described with its columns and honours both like any other query, and a <code>DECLARE</code> may take <code>$n</code> parameters.</p>
+<p>Every driver uses prepared statements: the statement is parsed once and run with values for <code>$1..$n</code>, and the server caches the plan. The SQL spellings <code>PREPARE</code> / <code>EXECUTE</code> / <code>DEALLOCATE</code> also work on any connection, which is how <code>nusadb-cli</code> binds parameters. They, and the cursor statements <code>DECLARE</code>, <code>FETCH</code>, <code>MOVE</code> and <code>CLOSE</code>, work through the extended query protocol too, whatever the row limit and result formats: a <code>FETCH</code> or <code>EXECUTE</code> is described with its columns and honours both like any other query, and a <code>DECLARE</code> may take <code>$n</code> parameters. Over the extended query protocol, <code>Parse</code> does not analyze the SQL: a mistake in it, such as a quoted literal that does not read as the type of the column it is assigned to (<code>22P02</code>, <code>22003</code>), is reported when its portal is described or executed, as any extended-query error is.</p>
 <h2 id="errors-and-retries">Errors and retries</h2>
 <p>Every failed statement carries a five-character SQLSTATE, and the drivers expose it. Branch on the code, not on the message. Class <code>40</code> (<code>40001</code>, <code>40P01</code>) means run the whole transaction again; <code>25P02</code> means the transaction is aborted and must be rolled back first; <code>55006</code> means a prepared transaction holds the table; <code>42501</code> is a missing grant. A <code>COMMIT</code> sent to a transaction block that has failed ends it with a rollback, and its command tag is <code>ROLLBACK</code>. A NusaScript <code>RAISE</code> that names its condition with <code>USING ERRCODE</code> reaches the client with that code, in whatever class it is (<code>ERROR MA001: raised exception: quota 7 of 5</code>). The error a client receives carries the code and the message only, so the <code>DETAIL</code> and <code>HINT</code> of a <code>RAISE</code> are not sent. The retry loop is described under <a href="transactions.html#the-retry-loop-required-discipline">transactions</a>, and the full table of codes is in the <a href="sql.html#error-codes">SQL reference</a>.</p>
 <h2 id="connection-settings">Connection settings</h2>
@@ -185,7 +185,7 @@ nusadb-cli --host 10.0.0.5:5678 --tls --tls-ca ca.crt --tls-domain db.internal</
   <div class="wrap">
     <div class="foot-note">
       <a class="brand" href="../"><span>Nusa<b>DB</b></span></a>
-      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0. Version 0.1.0-beta.18.</p>
+      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0. Version 0.1.0-beta.19.</p>
       <p><a href="../">Home</a> · <a href="https://github.com/nusadb/nusadb">Source</a> · <a href="https://github.com/nusadb/nusadb/issues">Issues</a></p>
     </div>
   </div>

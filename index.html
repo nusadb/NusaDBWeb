@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NusaDB · relational database for a single machine</title>
-<meta name="description" content="NusaDB is an open-source relational database written in Rust: a clustered B+tree on 8 KiB pages, a checksummed redo log, serializable snapshot isolation and its own wire protocol, in one server binary. Version 0.1.0-beta.18, Apache-2.0." />
+<meta name="description" content="NusaDB is an open-source relational database written in Rust: a clustered B+tree on 8 KiB pages, a checksummed redo log, serializable snapshot isolation and its own wire protocol, in one server binary. Version 0.1.0-beta.19, Apache-2.0." />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0f1433" media="(prefers-color-scheme: dark)" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 7.5v17.4c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5V7.5z' fill='%23293681'/%3E%3Cpath d='M5 13.3c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5M5 19.1c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5' fill='none' stroke='%2395CCDD' stroke-width='1.7'/%3E%3Cellipse cx='16' cy='7.5' rx='11' ry='4.5' fill='%234274D9'/%3E%3C/svg%3E" />
@@ -71,7 +71,7 @@
     -v nusadb-data:/var/lib/nusadb \
     -e NUSADB_USER=app \
     -e NUSADB_PASSWORD=change-me \
-    nusadb/nusadb:0.1.0-beta.18</pre>
+    nusadb/nusadb:0.1.0-beta.19</pre>
         </div>
       </div>
 
@@ -571,7 +571,7 @@ SELECT 1</span></pre></td>
       </div>
       <p class="lede">
         Single-machine measurements on a laptop, not a tuned benchmark. Each was taken on an
-        earlier 0.1.0 build named next to it, and none has been repeated on beta.18. They show
+        earlier 0.1.0 build named next to it, and none has been repeated on beta.19. They show
         orders of magnitude, not a ceiling.
       </p>
     </div>
@@ -786,20 +786,20 @@ cmd.Parameters.Add(<span class="k">new</span> NusaParameter(<span class="s">"1"<
     <div class="install-grid">
         <section aria-labelledby="i1">
           <h3 id="i1">Container image</h3>
-          <p><code>nusadb/nusadb:0.1.0-beta.18</code> for linux/amd64 and linux/arm64, with the server and the shell. The data directory is <code>/var/lib/nusadb</code>.</p>
+          <p><code>nusadb/nusadb:0.1.0-beta.19</code> for linux/amd64 and linux/arm64, with the server and the shell. The data directory is <code>/var/lib/nusadb</code>.</p>
           <div class="code"><div class="code-bar"><span>shell</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre>docker run -d --name nusadb \
   -p 5678:5678 \
   -v nusadb-data:/var/lib/nusadb \
   -e NUSADB_USER=app \
   -e NUSADB_PASSWORD=change-me \
-  nusadb/nusadb:0.1.0-beta.18
+  nusadb/nusadb:0.1.0-beta.19
 
 docker exec -it nusadb nusadb-cli --user app</pre></div>
         </section>
         <section aria-labelledby="i2">
           <h3 id="i2">From source</h3>
-          <p>Rust 1.95 is pinned in the repository and rustup fetches it. The first build takes a few minutes. This is the way to run beta.18 outside a container.</p>
+          <p>Rust 1.95 is pinned in the repository and rustup fetches it. The first build takes a few minutes. This is the way to run beta.19 outside a container.</p>
           <div class="code"><div class="code-bar"><span>shell</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre>git clone https://github.com/nusadb/nusadb.git
 cd nusadb
@@ -811,7 +811,7 @@ cargo build --release
         </section>
         <section aria-labelledby="i3">
           <h3 id="i3">Release archives</h3>
-          <p>Prebuilt <code>nusadb-server</code> and <code>nusadb-cli</code> for Linux (x86-64, ARM64), macOS (Intel, Apple Silicon) and Windows (x86-64). The newest archives on GitHub are for 0.1.0-beta.14; the releases after it, up to 0.1.0-beta.18, are published as the container image and the source only.</p>
+          <p>Prebuilt <code>nusadb-server</code> and <code>nusadb-cli</code> for Linux (x86-64, ARM64), macOS (Intel, Apple Silicon) and Windows (x86-64). The newest archives on GitHub are for 0.1.0-beta.14; the releases after it, up to 0.1.0-beta.19, are published as the container image and the source only.</p>
           <div class="code"><div class="code-bar"><span>shell</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="c"># TARGET: x86_64-unknown-linux-gnu,</span>
 <span class="c"># aarch64-apple-darwin, ...</span>

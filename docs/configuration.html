@@ -61,7 +61,7 @@
 <li><a href="https://hub.docker.com/r/nusadb/nusadb">Container image</a></li>
 <li><a href="https://github.com/nusadb/nusadb/releases">Release archives</a></li>
 </ul>
-<p class="side-ver">Documents <b>0.1.0-beta.18</b><br />engine c7f0b90</p>
+<p class="side-ver">Documents <b>0.1.0-beta.19</b><br />engine 688fae7</p>
 </div>
     </aside>
     <main class="prose" id="main">
@@ -168,7 +168,7 @@
 <h3 id="cpu-compatibility">CPU compatibility</h3>
 <p>The executor uses AVX2 where the CPU has it and falls back to a portable path otherwise (older x86 processors, some virtual machines, ARM). Results are the same on both paths; only throughput differs.</p>
 <h2 id="running-the-container-image">Running the container image</h2>
-<p>The image on Docker Hub, <code>nusadb/nusadb</code>, carries both <code>nusadb-server</code> and <code>nusadb-cli</code>. Use <code>latest</code> or pin a version tag such as <code>0.1.0-beta.18</code>. The image is published for <code>linux/amd64</code> and <code>linux/arm64</code> under the same tag, so Docker pulls the right one for the host. The durable state lives in <code>/var/lib/nusadb</code>; mount a volume there, or the data is lost when the container is removed.</p>
+<p>The image on Docker Hub, <code>nusadb/nusadb</code>, carries both <code>nusadb-server</code> and <code>nusadb-cli</code>. Use <code>latest</code> or pin a version tag such as <code>0.1.0-beta.19</code>. The image is published for <code>linux/amd64</code> and <code>linux/arm64</code> under the same tag, so Docker pulls the right one for the host. The durable state lives in <code>/var/lib/nusadb</code>; mount a volume there, or the data is lost when the container is removed.</p>
 <div class="code"><div class="code-bar"><span>shell</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre>docker run -d --name nusadb \
   -p 5678:5678 \
@@ -276,7 +276,7 @@ nusadb-cli --host 10.0.0.5:5678 --tls --tls-ca ca.crt --tls-domain db.internal  
 <p>For mutual TLS add <code>--tls-client-ca</code>; every client must then present a certificate signed by that CA, in addition to SCRAM authentication.</p>
 <h2 id="metrics">Metrics</h2>
 <p>With <code>--metrics-listen</code> set, the server answers Prometheus scrapes in the text exposition format. The endpoint is unauthenticated, so bind it to a private address.</p>
-<div class="table-scroll"><table><thead><tr><th>Metric</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>nusadb_connections_total</code></td><td>counter</td><td>connections accepted since start</td></tr><tr><td><code>nusadb_connections_active</code></td><td>gauge</td><td>connections currently open</td></tr><tr><td><code>nusadb_queries_total</code></td><td>counter</td><td>statements executed</td></tr><tr><td><code>nusadb_query_errors_total</code></td><td>counter</td><td>statements that returned an error</td></tr><tr><td><code>nusadb_database_stopped{database="..."}</code></td><td>gauge</td><td><code>1</code> once that database has stopped after a storage error, <code>0</code> while it serves; listed for each database opened since start</td></tr><tr><td><code>nusadb_backup_last_success_timestamp_seconds</code></td><td>gauge</td><td>when the last scheduled backup completed (<code>0</code> before the first)</td></tr><tr><td><code>nusadb_backup_last_duration_seconds</code></td><td>gauge</td><td>how long the last completed backup took</td></tr><tr><td><code>nusadb_backup_failures_total</code></td><td>counter</td><td>scheduled backups that failed</td></tr><tr><td><code>nusadb_archive_prune_failures_total</code></td><td>counter</td><td>archive prunes that failed</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>Metric</th><th>Type</th><th>Meaning</th></tr></thead><tbody><tr><td><code>nusadb_connections_total</code></td><td>counter</td><td>connections accepted since start</td></tr><tr><td><code>nusadb_connections_active</code></td><td>gauge</td><td>connections currently open</td></tr><tr><td><code>nusadb_queries_total</code></td><td>counter</td><td>statements executed, over the simple and the extended protocol: each statement of a query string, <code>LISTEN</code>, <code>NOTIFY</code> and <code>COPY</code> included, and an extended-protocol statement once however many <code>Execute</code> messages fetch its rows</td></tr><tr><td><code>nusadb_query_errors_total</code></td><td>counter</td><td>those of them that returned an error, one refused when its portal is described included</td></tr><tr><td><code>nusadb_database_stopped{database="..."}</code></td><td>gauge</td><td><code>1</code> once that database has stopped after a storage error, <code>0</code> while it serves; listed for each database opened since start</td></tr><tr><td><code>nusadb_backup_last_success_timestamp_seconds</code></td><td>gauge</td><td>when the last scheduled backup completed (<code>0</code> before the first)</td></tr><tr><td><code>nusadb_backup_last_duration_seconds</code></td><td>gauge</td><td>how long the last completed backup took</td></tr><tr><td><code>nusadb_backup_failures_total</code></td><td>counter</td><td>scheduled backups that failed</td></tr><tr><td><code>nusadb_archive_prune_failures_total</code></td><td>counter</td><td>archive prunes that failed</td></tr></tbody></table></div>
 <p>With scheduled backups on, alert when <code>time() - nusadb_backup_last_success_timestamp_seconds</code> exceeds about twice <code>--backup-interval</code>. Alert on <code>nusadb_database_stopped == 1</code>: a stopped database refuses every statement until the server restarts. The other metrics show whether the server is up and busy. There are no duration histograms, per-database query counters, other storage metrics or serialization-conflict counter yet, so count <code>40001</code> retries in the application.</p>
 <h2 id="encryption-at-rest">Encryption at rest</h2>
 <p>Encryption at rest is off unless a key is given. With <code>--encryption-key-file</code>, everything the server writes that holds row values, names or keys is encrypted with AES-256-GCM-SIV: each database's log, checkpoint image and page segments, the scratch file for changed pages under <code>--max-resident-bytes</code>, the spill files of large sorts and joins, and every copy of them (the <code>--wal-archive-dir</code> archive, <code>--backup-dir</code> backups, a standby's copy). Encrypted data is also authenticated: a page or log record that was altered, moved to another place, or written under another key is refused, never read as data.</p>
@@ -513,7 +513,7 @@ nusadb-server --data-dir /var/lib/nusadb-standby --standby-from /srv/nusadb-arch
   <div class="wrap">
     <div class="foot-note">
       <a class="brand" href="../"><span>Nusa<b>DB</b></span></a>
-      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0. Version 0.1.0-beta.18.</p>
+      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0. Version 0.1.0-beta.19.</p>
       <p><a href="../">Home</a> · <a href="https://github.com/nusadb/nusadb">Source</a> · <a href="https://github.com/nusadb/nusadb/issues">Issues</a></p>
     </div>
   </div>
