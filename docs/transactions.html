@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Transactions · NusaDB</title>
-<meta name="description" content="Isolation levels, snapshot behaviour, serialization conflicts and the auto-commit retry, savepoints, locking and schema changes inside a transaction in NusaDB." />
+<meta name="description" content="Isolation levels, snapshot behaviour, serialization conflicts and the auto-commit retry, read-only transactions, savepoints, locking and schema changes inside a transaction in NusaDB." />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#0f1433" media="(prefers-color-scheme: dark)" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 7.5v17.4c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5V7.5z' fill='%23293681'/%3E%3Cpath d='M5 13.3c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5M5 19.1c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5' fill='none' stroke='%2395CCDD' stroke-width='1.7'/%3E%3Cellipse cx='16' cy='7.5' rx='11' ry='4.5' fill='%234274D9'/%3E%3C/svg%3E" />
@@ -61,13 +61,13 @@
 <li><a href="https://hub.docker.com/r/nusadb/nusadb">Container image</a></li>
 <li><a href="https://github.com/nusadb/nusadb/releases">Release archives</a></li>
 </ul>
-<p class="side-ver">Documents <b>0.1.0-beta.19</b><br />engine 688fae7</p>
+<p class="side-ver">Documents <b>0.1.0-beta.20</b><br />engine ca4e681</p>
 </div>
     </aside>
     <main class="prose" id="main">
       <p class="crumb"><a href="./">Documentation</a> / Transactions</p>
       <h1>Transactions</h1>
-      <p class="summary">Multi-version rows and optimistic concurrency: what a conflict looks like, the retry loop every write path needs, isolation levels, savepoints, locks, schema changes, cursors and two-phase commit.</p>
+      <p class="summary">Multi-version rows and optimistic concurrency: what a conflict looks like, the retry loop every write path needs, isolation levels, read-only transactions, savepoints, locks, schema changes, cursors and two-phase commit.</p>
 
 <p>NusaDB uses MVCC with optimistic concurrency control: readers never block writers, and writers never block readers. When two transactions contend for the same write, the engine aborts one of them instead of making it wait, so applications retry aborted transactions.</p>
 <h2 id="what-your-application-will-see">What your application will see</h2>
@@ -97,11 +97,10 @@ def with_retry(conn, work, attempts=5):
 <p>The same shape applies through any driver or ORM: catch class <code>40</code>, roll back, back off with jitter, re-run. ORMs with a "retry on serialization failure" option (e.g. SQLAlchemy retrying decorators) should enable it.</p>
 <h3 id="class-25-the-transaction-is-in-the-wrong-state">Class <code>25</code>: transaction state errors</h3>
 <p>A class <code>25</code> error means the current transaction cannot accept the statement. Running the transaction again does not apply:</p>
-<div class="table-scroll"><table><thead><tr><th>Code</th><th>What happened</th><th>What to do</th></tr></thead><tbody><tr><td><code>25P02</code></td><td>a statement already failed, so the transaction is aborted and every later statement is refused</td><td><code>ROLLBACK</code> (or roll back to a <code>SAVEPOINT</code> taken before the failure), then start again</td></tr><tr><td><code>25P01</code></td><td><code>SAVEPOINT</code> / <code>RELEASE</code> / <code>ROLLBACK TO</code> outside a transaction block</td><td>open a transaction first; there is no savepoint scope without one</td></tr><tr><td><code>25001</code></td><td><code>SET TRANSACTION ISOLATION LEVEL</code> after the transaction has already run a query, or <code>COMMIT PREPARED</code> / <code>ROLLBACK PREPARED</code> inside a transaction block</td><td>issue it before the transaction's first statement, or outside the block</td></tr></tbody></table></div>
+<div class="table-scroll"><table><thead><tr><th>Code</th><th>What happened</th><th>What to do</th></tr></thead><tbody><tr><td><code>25P02</code></td><td>a statement already failed, so the transaction is aborted and every later statement is refused</td><td><code>ROLLBACK</code> (or roll back to a <code>SAVEPOINT</code> taken before the failure), then start again</td></tr><tr><td><code>25P01</code></td><td><code>SAVEPOINT</code> / <code>RELEASE</code> / <code>ROLLBACK TO</code> outside a transaction block</td><td>open a transaction first; there is no savepoint scope without one</td></tr><tr><td><code>25001</code></td><td><code>SET TRANSACTION ISOLATION LEVEL</code> or <code>SET TRANSACTION READ WRITE</code> after the transaction has already run a query, <code>SET TRANSACTION READ WRITE</code> inside a savepoint of a read-only transaction, or <code>COMMIT PREPARED</code> / <code>ROLLBACK PREPARED</code> inside a transaction block</td><td>issue it before the transaction's first statement, or outside the block</td></tr><tr><td><code>25006</code></td><td>a write in a read-only transaction (see <a href="#read-only-transactions">read-only transactions</a>)</td><td>run it in a read-write transaction</td></tr></tbody></table></div>
 <p>The server does not treat these as errors:</p>
 <ul><li><code>COMMIT</code> and <code>ROLLBACK</code> outside a transaction block succeed as no-ops. A pool that ends a transaction defensively before returning a connection can do so unconditionally.</li><li>A redundant <code>BEGIN</code> inside an open transaction is a no-op, not <code>25001</code>. Transactions do not nest; use <code>SAVEPOINT</code> for a nested scope.</li></ul>
 <p>Handle <code>25P02</code> explicitly. The retry loop above rolls back before deciding whether to retry. A handler that re-runs only the statement on a connection in this state gets <code>25P02</code> on every attempt, because only ending the transaction clears it. No class <code>25</code> error can be retried in place.</p>
-<p><code>25006</code> (read-only transaction) is defined but does not occur over the wire, because <code>BEGIN READ ONLY</code> and <code>SET TRANSACTION READ ONLY</code> are refused with <code>0A000</code> (see <a href="#isolation-levels-over-the-wire">isolation levels</a>).</p>
 <h2 id="isolation-levels-over-the-wire">Isolation levels over the wire</h2>
 <p>The default is <code>READ COMMITTED</code>. All four standard levels are supported end-to-end, requested any of these ways:</p>
 <div class="code"><div class="code-bar"><span>sql</span><button class="copy" type="button"><em>Copy</em></button></div>
@@ -109,8 +108,20 @@ def with_retry(conn, work, attempts=5):
 <span class="k">BEGIN</span>; <span class="k">SET</span> <span class="k">TRANSACTION</span> <span class="k">ISOLATION</span> <span class="k">LEVEL</span> <span class="k">REPEATABLE</span> <span class="k">READ</span>; ...           <span class="c">-- before its first query</span>
 <span class="k">SET</span> <span class="k">SESSION</span> <span class="k">CHARACTERISTICS</span> <span class="k">AS</span> <span class="k">TRANSACTION</span> <span class="k">ISOLATION</span> <span class="k">LEVEL</span> <span class="k">SERIALIZABLE</span>;  <span class="c">-- session default</span>
 <span class="k">SET</span> default_transaction_isolation = <span class="s">'serializable'</span>;                   <span class="c">-- session default (GUC)</span></pre></div>
-<p><code>SET TRANSACTION ISOLATION LEVEL</code> after the transaction has already run a query is refused with <code>25001</code>: it must be set before the transaction runs any query. <code>BEGIN READ ONLY</code> and <code>SET TRANSACTION READ ONLY</code> are refused with <code>0A000</code>, because the wire layer does not yet enforce access modes.</p>
+<p><code>SET TRANSACTION ISOLATION LEVEL</code> after the transaction has already run a query is refused with <code>25001</code>: it must be set before the transaction runs any query.</p>
 <p>Higher isolation levels produce more class <code>40</code> aborts under contention, so <code>SERIALIZABLE</code> depends on the retry loop.</p>
+<h2 id="read-only-transactions">Read-only transactions</h2>
+<p>A transaction is read-only when it is begun that way, when <code>SET TRANSACTION READ ONLY</code> makes it so, or when the session's default says so:</p>
+<div class="code"><div class="code-bar"><span>sql</span><button class="copy" type="button"><em>Copy</em></button></div>
+<pre><span class="k">BEGIN</span> <span class="k">READ</span> <span class="k">ONLY</span>;                                       <span class="c">-- also START TRANSACTION READ ONLY</span>
+<span class="k">BEGIN</span> <span class="k">ISOLATION</span> <span class="k">LEVEL</span> <span class="k">SERIALIZABLE</span>, <span class="k">READ</span> <span class="k">ONLY</span>;
+<span class="k">BEGIN</span>; <span class="k">SET</span> <span class="k">TRANSACTION</span> <span class="k">READ</span> <span class="k">ONLY</span>; ...                  <span class="c">-- at any point of the transaction</span>
+<span class="k">SET</span> transaction_read_only = on;                        <span class="c">-- the same, as a parameter</span>
+<span class="k">SET</span> <span class="k">SESSION</span> <span class="k">CHARACTERISTICS</span> <span class="k">AS</span> <span class="k">TRANSACTION</span> <span class="k">READ</span> <span class="k">ONLY</span>;  <span class="c">-- session default</span>
+<span class="k">SET</span> default_transaction_read_only = on;                <span class="c">-- session default (parameter)</span>
+<span class="k">SHOW</span> transaction_read_only;                            <span class="c">-- on | off</span></pre></div>
+<p>A read-only transaction refuses with <code>25006</code> every statement that would write: <code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code>, <code>MERGE</code> and <code>COPY FROM</code>, unless the table is a temporary one; <code>SELECT ... FOR UPDATE</code> / <code>FOR SHARE</code> of a table that is not temporary; <code>nextval()</code> and <code>setval()</code>; and every statement that defines or changes an object, a privilege or a role (<code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>, <code>COMMENT</code>, <code>GRANT</code>, <code>REVOKE</code>, <code>TRUNCATE</code>, <code>REFRESH MATERIALIZED VIEW</code>, <code>CREATE DATABASE</code>), a temporary table's included. A write made by a function, a procedure, a trigger or a <code>DO</code> block is refused the same way, and so is a data-modifying <code>WITH</code>. Reads, <code>EXPLAIN</code>, <code>LOCK TABLE</code>, <code>ANALYZE</code>, <code>VACUUM</code>, <code>REINDEX</code>, <code>CHECKPOINT</code>, <code>SET</code>, <code>SHOW</code>, cursors, <code>PREPARE</code> / <code>EXECUTE</code> of a statement that reads, <code>LISTEN</code> / <code>NOTIFY</code>, <code>PREPARE TRANSACTION</code>, and <code>CALL</code> / <code>DO</code> of a body that only reads are allowed. The check is made when a statement runs, so a statement prepared or planned while the transaction (or the session) was writable is refused once it runs read-only.</p>
+<p><code>SET TRANSACTION READ WRITE</code> turns a read-only transaction writable again only before its first query; after it, and inside a savepoint taken while the transaction was read-only, it is refused with <code>25001</code>. The access mode set inside a savepoint ends with it: <code>ROLLBACK TO</code> or <code>RELEASE</code> of the savepoint brings back the mode the savepoint was taken in. Outside a transaction block, <code>SET transaction_read_only</code> has no transaction to set and does nothing, and it cannot be <code>RESET</code> (<code>0A000</code>). <code>DEFERRABLE</code> is not accepted (<code>42601</code>): the engine has no wait for a snapshot that is safe from serialization failures, so a <code>SERIALIZABLE READ ONLY</code> transaction starts at once and can still be refused with <code>40001</code>.</p>
 <h2 id="savepoints">Savepoints</h2>
 <p>A savepoint marks a point a transaction can roll back to without abandoning the whole transaction. Transactions do not nest; a savepoint is the nested scope.</p>
 <div class="code"><div class="code-bar"><span>sql</span><button class="copy" type="button"><em>Copy</em></button></div>
@@ -194,7 +205,7 @@ def with_retry(conn, work, attempts=5):
   <div class="wrap">
     <div class="foot-note">
       <a class="brand" href="../"><span>Nusa<b>DB</b></span></a>
-      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0. Version 0.1.0-beta.19.</p>
+      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0. Version 0.1.0-beta.20.</p>
       <p><a href="../">Home</a> · <a href="https://github.com/nusadb/nusadb">Source</a> · <a href="https://github.com/nusadb/nusadb/issues">Issues</a></p>
     </div>
   </div>

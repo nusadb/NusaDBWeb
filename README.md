@@ -50,7 +50,7 @@ Text is Plus Jakarta Sans, from an Indonesian type foundry, at 700 with tight tr
 headings. Code, flags, file names and byte fields are JetBrains Mono with ligatures turned off,
 so `<=` in a transcript stays two characters. Both load from Google Fonts with system
 fallbacks. The hyphen alone is taken from a system face, because the one in Plus Jakarta Sans is
-long enough to read as a dash in `0.1.0-beta.19`.
+long enough to read as a dash in `0.1.0-beta.20`.
 
 The logo is a database cylinder: a navy body in three stacked disks, separated by light blue
 bands, under a blue top. The same drawing is inlined in the header and footer of every page
