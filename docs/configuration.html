@@ -3,22 +3,36 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Configuration · NusaDB</title>
-<meta name="description" content="NusaDB server flags, resource defaults, authentication and TLS, metrics, encryption at rest, running as a systemd service, checkpoints, backup, point-in-time recovery and a read-only standby." />
+<title>Configuring and running a NusaDB server</title>
+<meta name="description" content="NusaDB server flags, resource defaults, authentication and TLS, metrics, encryption at rest, running as a systemd service, checkpoints, backup, point-in-time recovery, a read-only standby and upgrades." />
+<link rel="canonical" href="https://nusadb.com/docs/configuration.html" />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-<meta name="theme-color" content="#0f1433" media="(prefers-color-scheme: dark)" />
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M5 7.5v17.4c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5V7.5z' fill='%23293681'/%3E%3Cpath d='M5 13.3c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5M5 19.1c0 2.5 4.9 4.5 11 4.5s11-2 11-4.5' fill='none' stroke='%2395CCDD' stroke-width='1.7'/%3E%3Cellipse cx='16' cy='7.5' rx='11' ry='4.5' fill='%234274D9'/%3E%3C/svg%3E" />
+<meta name="theme-color" content="#07152e" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="../img/nusadb-mark.svg" type="image/svg+xml" />
+<link rel="icon" href="../img/favicon-32.png" type="image/png" sizes="32x32" />
+<link rel="apple-touch-icon" href="../img/apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="NusaDB" />
+<meta property="og:title" content="Configuring and running a NusaDB server" />
+<meta property="og:description" content="NusaDB server flags, resource defaults, authentication and TLS, metrics, encryption at rest, running as a systemd service, checkpoints, backup, point-in-time recovery, a read-only standby and upgrades." />
+<meta property="og:url" content="https://nusadb.com/docs/configuration.html" />
+<meta property="og:image" content="https://nusadb.com/img/og-nusadb.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="The NusaDB logo, the line Relational SQL on one machine, and a nusadb-cli session whose COMMIT is refused with a serialization conflict." />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Configuring and running a NusaDB server" />
+<meta name="twitter:description" content="NusaDB server flags, resource defaults, authentication and TLS, metrics, encryption at rest, running as a systemd service, checkpoints, backup, point-in-time recovery, a read-only standby and upgrades." />
+<meta name="twitter:image" content="https://nusadb.com/img/og-nusadb.png" />
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("nusadb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="../css/style.css?v=20261103h" />
+<link rel="stylesheet" href="../css/style.css?v=20261213" />
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NusaDB","item":"https://nusadb.com/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://nusadb.com/docs/"},{"@type":"ListItem","position":3,"name":"Configuration","item":"https://nusadb.com/docs/configuration.html"}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="masthead">
   <div class="wrap masthead-in">
-    <a class="brand" href="../"><span>Nusa<b>DB</b></span></a>
+    <a class="brand" href="../" aria-label="NusaDB home"><svg class="mark" viewBox="131 131 762 762" width="34" height="34" aria-hidden="true" focusable="false"><polygon class="mk-front" points="154,272 292,353 298,702 166,779"/><polygon class="mk-front" points="298,566 434,490 731,668 736,827"/><polygon class="mk-top" points="154,272 290,195 724,459 590,535"/><polygon class="mk-top" points="724,320 859,244 869,751 735,827"/></svg><span class="wordmark">NusaDB</span></a>
     <nav class="mast-nav" id="mastNav" aria-label="Main"><ul><li><a href="./">Docs</a></li><li><a href="internals.html">Internals</a></li><li><a href="sql.html">SQL</a></li><li><a href="clients.html">Drivers</a></li><li><a href="limits.html">Limits</a></li><li><a href="https://github.com/nusadb/nusadb">GitHub</a></li></ul></nav>
     <div class="mast-tools">
       <a class="btn btn-primary mast-cta" href="../#install">Install</a>
@@ -61,7 +75,7 @@
 <li><a href="https://hub.docker.com/r/nusadb/nusadb">Container image</a></li>
 <li><a href="https://github.com/nusadb/nusadb/releases">Release archives</a></li>
 </ul>
-<p class="side-ver">Documents <b>0.1.0-beta.21</b><br />engine 318badc</p>
+<p class="side-ver">Documents <b>0.1.0-beta.22</b><br />engine <a href="https://github.com/nusadb/nusadb/commit/2e497082">2e497082</a></p>
 </div>
     </aside>
     <main class="prose" id="main">
@@ -168,7 +182,7 @@
 <h3 id="cpu-compatibility">CPU compatibility</h3>
 <p>The executor uses AVX2 where the CPU has it and falls back to a portable path otherwise (older x86 processors, some virtual machines, ARM). Results are the same on both paths; only throughput differs.</p>
 <h2 id="running-the-container-image">Running the container image</h2>
-<p>The image on Docker Hub, <code>nusadb/nusadb</code>, carries both <code>nusadb-server</code> and <code>nusadb-cli</code>. Use <code>latest</code> for the newest release, or pin a version tag such as <code>0.1.0-beta.21</code> for a reproducible deployment. The image is published for <code>linux/amd64</code> and <code>linux/arm64</code> under the same tag, so Docker pulls the right one for the host. The durable state lives in <code>/var/lib/nusadb</code>; mount a volume there, or the data is lost when the container is removed.</p>
+<p>The image on Docker Hub, <code>nusadb/nusadb</code>, carries both <code>nusadb-server</code> and <code>nusadb-cli</code>. Use <code>latest</code> for the newest release, or pin a version tag such as <code>0.1.0-beta.22</code> for a reproducible deployment. The image is published for <code>linux/amd64</code> and <code>linux/arm64</code> under the same tag, so Docker pulls the right one for the host. The durable state lives in <code>/var/lib/nusadb</code>; mount a volume there, or the data is lost when the container is removed.</p>
 <p>The release workflow builds the image from the repository's <code>Dockerfile</code> when a version is tagged on a commit of master. It smoke-tests each architecture, including opening a data directory written by the previous release, pushes the image without a tag, pulls it back and smoke-tests it again, and checks the multi-arch manifest, and only then sets the tags. Every release gets its version tag. A pre-release (<code>X.Y.Z-beta.N</code>) also gets <code>latest</code>, and a stable release (<code>X.Y.Z</code>) also gets <code>X.Y</code> and <code>latest</code>. <code>latest</code> is not set when a newer version is already tagged, nor <code>X.Y</code> when a newer stable release of that series is, so neither ever moves back, and <code>X.Y</code> does not exist before the series' first stable release. Releases run one at a time. <code>docker build -t nusadb:local .</code> in the repository root builds the same image locally. The server runs as the unprivileged user <code>nusadb</code> (uid 10001).</p>
 <div class="code"><div class="code-bar"><span>shell</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre>docker run -d --name nusadb \
@@ -435,6 +449,8 @@ nusadb-server --data-dir /var/lib/nusadb-standby --standby-from /srv/nusadb-arch
 <p>What changes is where a schema the session's path names ahead of <code>public</code> holds an object of the same name, or the session has a temporary table of the name: the body now uses that object. A session whose path does not list <code>public</code> gets the objects of the schemas it does list first, and <code>public</code>'s for names they do not hold. Before upgrading, look for tables, views, sequences, functions and procedures whose names exist in more than one schema on the paths your sessions use (<code>information_schema.tables</code>, <code>information_schema.routines</code>), and qualify the names in bodies that must keep meaning one schema (<code>INSERT INTO public.audit ...</code>).</p>
 <h3 id="indexes-of-constraints">Indexes of constraints</h3>
 <p><code>DROP INDEX</code> now refuses the index of a primary key, unique, foreign key or exclusion constraint with <code>2BP01</code>, naming the constraint to drop instead. Releases up to 0.1.0-beta.20 dropped such an index and kept the constraint, and <code>DROP TABLE</code> of that table then failed with <code>XX000</code>. This release opens such a data directory, keeps enforcing those constraints, and drops those tables and constraints. <a href="sql.html#constraints-without-their-index">Constraints without their index</a> gives the query that lists them, the <code>REINDEX</code> that builds their indexes again and reports the ones the query cannot list, and how to remove a key two rows hold; a directory repaired that way still opens with 0.1.0-beta.20.</p>
+<h3 id="columns-and-indexes-from-earlier-releases">Columns and indexes made by earlier releases</h3>
+<p>0.1.0-beta.22 opens a data directory written by 0.1.0-beta.21 and leaves what it holds as it was made. A column that <code>ALTER TABLE ... ADD COLUMN</code> gave an enum or a domain type is still a <code>TEXT</code> column that takes any text; <a href="sql.html#altering">the SQL reference</a> shows how to move it to a column of its type and find the rows that do not fit. An <code>INTEGER</code> column of a count or a sum made by <code>CREATE TABLE ... AS</code>, and a column of a domain over <code>SMALLINT</code> or <code>INTEGER</code>, keep taking any 64-bit value. An index made by an earlier release did not keep a key's <code>DESC</code> or <code>NULLS</code> order or a <code>gin</code>, <code>gist</code> or <code>spgist</code> method, so <code>nusadb_indexes</code> shows its keys ascending and those methods as <code>btree</code>; the index answers queries as before. <code>nusadb_table_stats</code> shows <code>size_bytes</code> as <code>NULL</code> for a table until it is analyzed again.</p>
 <h3 id="column-defaults-outside-public">Column defaults outside <code>public</code></h3>
 <p>Earlier releases stored the default of a column added with <code>ALTER TABLE schema.table ADD COLUMN ... DEFAULT ...</code> under the bare table name, so an insert into <code>schema.table</code> left the column <code>NULL</code>, and a table of the same name in <code>public</code> with a column of that name used the default instead. The first time a newer release opens such a database, it moves each of these defaults to its table, in one transaction, and logs each move at <code>WARN</code>. The stored entry names no schema, so a default left behind by a <code>schema.table</code> that was later dropped and re-created is attached to the new table too, and the log line says how to check and remove it. When <code>public</code> holds a table of that name with that column too, or several schemas do, the entry may be either table's, so it is left in place and logged at <code>WARN</code> with the default and the candidate schemas. Decide which table owns it, then run, for example:</p>
 <div class="code"><div class="code-bar"><span>sql</span><button class="copy" type="button"><em>Copy</em></button></div>
@@ -520,12 +536,12 @@ nusadb-server --data-dir /var/lib/nusadb-standby --standby-from /srv/nusadb-arch
 <footer class="foot">
   <div class="wrap">
     <div class="foot-note">
-      <a class="brand" href="../"><span>Nusa<b>DB</b></span></a>
-      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0. Version 0.1.0-beta.21.</p>
+      <a class="brand" href="../" aria-label="NusaDB home"><svg class="mark" viewBox="131 131 762 762" width="34" height="34" aria-hidden="true" focusable="false"><polygon class="mk-front" points="154,272 292,353 298,702 166,779"/><polygon class="mk-front" points="298,566 434,490 731,668 736,827"/><polygon class="mk-top" points="154,272 290,195 724,459 590,535"/><polygon class="mk-top" points="724,320 859,244 869,751 735,827"/></svg><span class="wordmark">NusaDB</span></a>
+      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0. Version 0.1.0-beta.22.</p>
       <p><a href="../">Home</a> · <a href="https://github.com/nusadb/nusadb">Source</a> · <a href="https://github.com/nusadb/nusadb/issues">Issues</a></p>
     </div>
   </div>
 </footer>
-<script src="../js/main.js?v=20261103h"></script>
+<script src="../js/main.js?v=20261213" defer></script>
 </body>
 </html>
