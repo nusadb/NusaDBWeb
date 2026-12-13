@@ -91,72 +91,394 @@
         </div>
       </div>
 
-      <!-- Two nusadb-cli sessions against one fresh nusadb/nusadb
-           container, after CREATE TABLE oncall (doctor TEXT PRIMARY KEY,
-           on_shift BOOLEAN NOT NULL) and INSERT INTO oncall VALUES ('ana', true),
-           ('budi', true). Within a row, session 1 ran first. Only the connection
-           banner is left out. -->
-      <figure class="skew" aria-labelledby="skew-cap">
-        <div class="skew-panel">
-        <div class="skew-head">
-          <b>Write skew, refused at commit</b>
-          <span>two <code>nusadb-cli</code> sessions, <code>SERIALIZABLE</code></span>
+      <figure class="fig hero-fig" aria-labelledby="fig0-cap">
+        <div class="fig-frame">
+          <div class="fig-head">
+            <span><b>Fig. 0</b> &nbsp;One INSERT, from the wire to the page</span>
+            <span>byte offsets above the cells; widths not to scale</span>
+            <span class="ctl"><button type="button" id="hdReplay" aria-label="Replay the drawing">Replay</button></span>
+          </div>
+          <div class="fig-scroll">
+<svg class="hd-wide" viewBox="0 0 740 506" role="img" aria-label="One INSERT from the wire to the page. A wire frame: type byte Q, a 4-byte length, then the SQL text. The SQL layer parses, plans and executes it. The table's B-link tree: root, interior pages, leaves joined by right links. The leaf is an 8,192-byte page: kind at byte 0, right link at 1, high key at 9, entry count at 17, entries from 19. Entry 1 holds a row id, a length and a 24-byte version header of xmin, xmax and undo, then the tuple bytes. Its insert record and then a commit record are appended to btree.wal, and COMMIT returns after fsync." data-route="1 2 3 4 5 6 7 z1 z2 | 410,247 450,247 450,200 10 11 736,166">
+<defs><marker id="ah0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow"/></marker></defs>
+<g data-r="0">
+<text class="d-txt-b" x="0" y="36">wire frame</text>
+<text class="d-txt-3" x="0" y="52">big-endian</text>
+<text class="d-txt-3" x="118" y="12">0</text>
+<text class="d-txt-3" x="154" y="12">1</text>
+<text class="d-txt-3" x="218" y="12">5</text>
+<rect class="d-box-brand" x="118" y="18" width="36" height="44" data-stop="1"/>
+<text class="d-txt" x="128" y="38">Q</text>
+<text class="d-txt-3" x="128" y="54">u8</text>
+<rect class="d-box-brand" x="154" y="18" width="64" height="44"/>
+<text class="d-txt" x="162" y="38">len</text>
+<text class="d-txt-3" x="162" y="54">u32 total</text>
+<rect class="d-box" x="218" y="18" width="192" height="44"/>
+<text class="d-txt" x="228" y="38">sql: Str</text>
+<text class="d-txt-3" x="228" y="54">SQL text, UTF-8</text>
+</g>
+<g data-r="1">
+<text class="d-txt-b" x="0" y="114">SQL layer</text>
+<text class="d-txt-3" x="0" y="130">nusadb-sql</text>
+<rect class="d-box" x="118" y="100" width="76" height="34" data-stop="2"/>
+<text class="d-txt" x="130" y="121">parse</text>
+<rect class="d-box" x="214" y="100" width="76" height="34" data-stop="3"/>
+<text class="d-txt" x="226" y="121">plan</text>
+<rect class="d-box" x="310" y="100" width="100" height="34" data-stop="4"/>
+<text class="d-txt" x="322" y="121">execute</text>
+<text class="d-txt-b" x="420" y="112">btree.wal</text>
+<text class="d-txt-3" x="490" y="112">redo log, append-only</text>
+<text class="d-txt-3" x="420" y="130">frame: lsn u64 · len u32 · crc32 · body</text>
+<rect class="d-box-2" x="420" y="140" width="308" height="52" stroke-dasharray="3 3"/>
+<rect class="d-box" x="424" y="146" width="148" height="40" data-stop="10"/>
+<line class="d-tick" x1="464" y1="146" x2="464" y2="186"/>
+<line class="d-tick" x1="490" y1="146" x2="490" y2="186"/>
+<line class="d-tick" x1="516" y1="146" x2="516" y2="186"/>
+<text class="d-txt-3" x="430" y="171">lsn</text>
+<text class="d-txt-3" x="469" y="171">len</text>
+<text class="d-txt-3" x="494" y="171">crc</text>
+<text class="d-txt" x="520" y="171">insert</text>
+<rect class="d-box-sig" x="576" y="146" width="148" height="40" data-stop="11"/>
+<line class="d-tick" x1="616" y1="146" x2="616" y2="186"/>
+<line class="d-tick" x1="642" y1="146" x2="642" y2="186"/>
+<line class="d-tick" x1="668" y1="146" x2="668" y2="186"/>
+<text class="d-txt-3" x="582" y="171">lsn</text>
+<text class="d-txt-3" x="621" y="171">len</text>
+<text class="d-txt-3" x="646" y="171">crc</text>
+<text class="d-txt" x="672" y="171">commit</text>
+</g>
+<g data-r="2">
+<text class="d-txt-b" x="0" y="206">B-link tree</text>
+<text class="d-txt-3" x="0" y="222">clustered by row_id</text>
+<rect class="d-box" x="220" y="158" width="90" height="26" data-stop="5"/>
+<text class="d-txt" x="230" y="175">root</text>
+<rect class="d-box" x="150" y="196" width="90" height="26"/>
+<text class="d-txt" x="160" y="213">interior</text>
+<rect class="d-box" x="290" y="196" width="90" height="26" data-stop="6"/>
+<text class="d-txt" x="300" y="213">interior</text>
+<rect class="d-box" x="118" y="234" width="58" height="26"/>
+<text class="d-txt" x="128" y="251">leaf</text>
+<rect class="d-box" x="196" y="234" width="58" height="26"/>
+<text class="d-txt" x="206" y="251">leaf</text>
+<rect class="d-box" x="274" y="234" width="58" height="26"/>
+<text class="d-txt" x="284" y="251">leaf</text>
+<rect class="d-box-blue" x="352" y="234" width="58" height="26" data-stop="7"/>
+<text class="d-txt" x="362" y="251">leaf</text>
+<text class="d-txt-3" x="198" y="278">right_link</text>
+<text class="d-txt-3" x="458" y="236">record appended</text>
+</g>
+<g data-r="3">
+<text class="d-txt-b" x="0" y="338">leaf page</text>
+<text class="d-txt-3" x="0" y="354">little-endian</text>
+<text class="d-txt-3" x="118" y="314">0</text>
+<text class="d-txt-3" x="160" y="314">1</text>
+<text class="d-txt-3" x="252" y="314">9</text>
+<text class="d-txt-3" x="344" y="314">17</text>
+<text class="d-txt-3" x="398" y="314">19</text>
+<rect class="d-box-brand" x="118" y="320" width="42" height="44"/>
+<text class="d-txt" x="124" y="340">kind</text>
+<text class="d-txt-3" x="124" y="356">u8</text>
+<rect class="d-box-brand" x="160" y="320" width="92" height="44"/>
+<text class="d-txt" x="168" y="340">right_link</text>
+<text class="d-txt-3" x="168" y="356">u64 page id</text>
+<rect class="d-box-brand" x="252" y="320" width="92" height="44"/>
+<text class="d-txt" x="260" y="340">high_key</text>
+<text class="d-txt-3" x="260" y="356">u64, exclusive</text>
+<rect class="d-box-brand" x="344" y="320" width="54" height="44"/>
+<text class="d-txt" x="352" y="340">count</text>
+<text class="d-txt-3" x="352" y="356">u16</text>
+<rect class="d-box" x="398" y="320" width="80" height="44"/>
+<text class="d-txt" x="406" y="346">entry 0</text>
+<rect class="d-box-blue" x="478" y="320" width="80" height="44" data-stop="z1"/>
+<text class="d-txt" x="486" y="346">entry 1</text>
+<rect class="d-box" x="558" y="320" width="54" height="44"/>
+<text class="d-txt-3" x="564" y="346">entry …</text>
+<rect class="d-box-2" x="612" y="320" width="128" height="44" stroke-dasharray="3 3"/>
+<text class="d-txt-3" x="622" y="346">free space</text>
+<text class="d-txt-2" x="740" y="390" text-anchor="end">one page = 8,192 bytes</text>
+</g>
+<g data-r="4">
+<text class="d-txt-b" x="0" y="446">entry 1</text>
+<text class="d-txt-3" x="0" y="462">one row version</text>
+<text class="d-txt-3" x="118" y="418">+0</text>
+<text class="d-txt-3" x="190" y="418">+8</text>
+<text class="d-txt-3" x="232" y="418">+10</text>
+<text class="d-txt-3" x="328" y="418">+18</text>
+<text class="d-txt-3" x="424" y="418">+26</text>
+<text class="d-txt-3" x="528" y="418">+34</text>
+<rect class="d-box" x="118" y="424" width="72" height="44"/>
+<text class="d-txt" x="126" y="444">row_id</text>
+<text class="d-txt-3" x="126" y="460">u64</text>
+<rect class="d-box" x="190" y="424" width="42" height="44"/>
+<text class="d-txt" x="196" y="444">len</text>
+<text class="d-txt-3" x="196" y="460">u16</text>
+<rect class="d-box-sig" x="232" y="424" width="96" height="44" data-stop="z2"/>
+<text class="d-txt" x="240" y="444">xmin</text>
+<text class="d-txt-3" x="240" y="460">creating txn</text>
+<rect class="d-box-sig" x="328" y="424" width="96" height="44" data-stop="z2"/>
+<text class="d-txt" x="336" y="444">xmax</text>
+<text class="d-txt-3" x="336" y="460">deleting txn</text>
+<rect class="d-box-sig" x="424" y="424" width="104" height="44" data-stop="z2"/>
+<text class="d-txt" x="432" y="444">undo</text>
+<text class="d-txt-3" x="432" y="460">previous version</text>
+<rect class="d-box" x="528" y="424" width="100" height="44"/>
+<text class="d-txt" x="536" y="444">tuple bytes</text>
+<text class="d-txt-3" x="536" y="460">SQL-encoded</text>
+<text class="d-txt-2" x="380" y="498" text-anchor="middle">version header, 24 bytes</text>
+</g>
+<g data-r="9" class="hd-links">
+<line class="d-line" x1="136" y1="62" x2="136" y2="98" marker-end="url(#ah0)"/>
+<line class="d-line" x1="194" y1="117" x2="212" y2="117" marker-end="url(#ah0)"/>
+<line class="d-line" x1="290" y1="117" x2="308" y2="117" marker-end="url(#ah0)"/>
+<path class="d-line" d="M360 134 V 146 H 265 V 156" marker-end="url(#ah0)"/>
+<line class="d-line" x1="245" y1="184" x2="205" y2="196"/>
+<line class="d-line" x1="285" y1="184" x2="325" y2="196"/>
+<line class="d-line" x1="175" y1="222" x2="150" y2="234"/>
+<line class="d-line" x1="215" y1="222" x2="222" y2="234"/>
+<line class="d-line" x1="315" y1="222" x2="303" y2="234"/>
+<line class="d-line" x1="355" y1="222" x2="378" y2="234"/>
+<line class="d-line" x1="240" y1="209" x2="288" y2="209" marker-end="url(#ah0)"/>
+<line class="d-line" x1="176" y1="247" x2="194" y2="247" marker-end="url(#ah0)"/>
+<line class="d-line" x1="254" y1="247" x2="272" y2="247" marker-end="url(#ah0)"/>
+<line class="d-line" x1="332" y1="247" x2="350" y2="247" marker-end="url(#ah0)"/>
+<path class="d-line" d="M410 247 H 450 V 196" marker-end="url(#ah0)"/>
+<path class="d-line d-dash" d="M352 260 L 118 304"/>
+<path class="d-line d-dash" d="M410 260 L 740 304"/>
+<path class="d-line d-dash" d="M478 364 L 118 410"/>
+<path class="d-line d-dash" d="M558 364 L 628 410"/>
+<line class="d-tick" x1="118" y1="372" x2="740" y2="372"/>
+<line class="d-tick" x1="118" y1="366" x2="118" y2="378"/>
+<line class="d-tick" x1="740" y1="366" x2="740" y2="378"/>
+<line class="d-tick" x1="232" y1="480" x2="528" y2="480"/>
+<line class="d-tick" x1="232" y1="474" x2="232" y2="486"/>
+<line class="d-tick" x1="528" y1="474" x2="528" y2="486"/>
+</g>
+<g class="hd-sync" data-r="10"><line class="d-line-sig" x1="736" y1="136" x2="736" y2="232"/><text class="d-txt-sig" x="728" y="228" text-anchor="end">fsync: COMMIT returns</text></g>
+</svg>
+<svg class="hd-narrow" viewBox="0 0 340 724" role="img" aria-label="One INSERT from the wire to the page. A wire frame: type byte Q, a 4-byte length, then the SQL text. The SQL layer parses, plans and executes it. The table's B-link tree: root, interior pages, leaves joined by right links. The leaf is an 8,192-byte page: kind at byte 0, right link at 1, high key at 9, entry count at 17, entries from 19. Entry 1 holds a row id, a length and a 24-byte version header of xmin, xmax and undo, then the tuple bytes. Its insert record and then a commit record are appended to btree.wal, and COMMIT returns after fsync." data-route="1 2 3 4 5 6 7 z1 z2 10 11 316,666">
+<defs><marker id="ah0n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow"/></marker></defs>
+<g data-r="0">
+<text class="d-txt-b" x="0" y="14">wire frame</text>
+<text class="d-txt-3" x="82" y="14">big-endian</text>
+<text class="d-txt-3" x="0" y="34">0</text>
+<text class="d-txt-3" x="36" y="34">1</text>
+<text class="d-txt-3" x="100" y="34">5</text>
+<rect class="d-box-brand" x="0" y="40" width="36" height="44" data-stop="1"/>
+<text class="d-txt" x="10" y="60">Q</text>
+<text class="d-txt-3" x="10" y="76">u8</text>
+<rect class="d-box-brand" x="36" y="40" width="64" height="44"/>
+<text class="d-txt" x="44" y="60">len</text>
+<text class="d-txt-3" x="44" y="76">u32 total</text>
+<rect class="d-box" x="100" y="40" width="240" height="44"/>
+<text class="d-txt" x="110" y="60">sql: Str</text>
+<text class="d-txt-3" x="110" y="76">SQL text, UTF-8</text>
+</g>
+<g data-r="1">
+<rect class="d-box" x="0" y="108" width="100" height="34" data-stop="2"/>
+<text class="d-txt" x="12" y="129">parse</text>
+<rect class="d-box" x="120" y="108" width="100" height="34" data-stop="3"/>
+<text class="d-txt" x="132" y="129">plan</text>
+<rect class="d-box" x="240" y="108" width="100" height="34" data-stop="4"/>
+<text class="d-txt" x="252" y="129">execute</text>
+</g>
+<g data-r="2">
+<text class="d-txt-b" x="0" y="182">B-link tree</text>
+<text class="d-txt-3" x="0" y="198">by row_id</text>
+<rect class="d-box" x="125" y="168" width="90" height="26" data-stop="5"/>
+<text class="d-txt" x="135" y="185">root</text>
+<rect class="d-box" x="40" y="206" width="100" height="26"/>
+<text class="d-txt" x="50" y="223">interior</text>
+<rect class="d-box" x="200" y="206" width="100" height="26" data-stop="6"/>
+<text class="d-txt" x="210" y="223">interior</text>
+<rect class="d-box" x="0" y="244" width="70" height="26"/>
+<text class="d-txt" x="10" y="261">leaf</text>
+<rect class="d-box" x="90" y="244" width="70" height="26"/>
+<text class="d-txt" x="100" y="261">leaf</text>
+<rect class="d-box" x="180" y="244" width="70" height="26"/>
+<text class="d-txt" x="190" y="261">leaf</text>
+<rect class="d-box-blue" x="270" y="244" width="70" height="26" data-stop="7"/>
+<text class="d-txt" x="280" y="261">leaf</text>
+<text class="d-txt-3" x="92" y="286">right_link</text>
+</g>
+<g data-r="3">
+<text class="d-txt-3" x="0" y="330">0</text>
+<text class="d-txt-3" x="44" y="330">1</text>
+<text class="d-txt-3" x="144" y="330">9</text>
+<text class="d-txt-3" x="244" y="330">17</text>
+<rect class="d-box-brand" x="0" y="336" width="44" height="44"/>
+<text class="d-txt" x="6" y="356">kind</text>
+<text class="d-txt-3" x="6" y="372">u8</text>
+<rect class="d-box-brand" x="44" y="336" width="100" height="44"/>
+<text class="d-txt" x="52" y="356">right_link</text>
+<text class="d-txt-3" x="52" y="372">u64 page id</text>
+<rect class="d-box-brand" x="144" y="336" width="100" height="44"/>
+<text class="d-txt" x="152" y="356">high_key</text>
+<text class="d-txt-3" x="152" y="372">u64, exclusive</text>
+<rect class="d-box-brand" x="244" y="336" width="56" height="44"/>
+<text class="d-txt" x="252" y="356">count</text>
+<text class="d-txt-3" x="252" y="372">u16</text>
+<rect class="d-box-2" x="300" y="336" width="40" height="44" stroke-dasharray="3 3"/>
+<text class="d-txt-3" x="310" y="362">…</text>
+<text class="d-txt-3" x="0" y="398">19</text>
+<rect class="d-box" x="0" y="404" width="90" height="44"/>
+<text class="d-txt" x="8" y="430">entry 0</text>
+<rect class="d-box-blue" x="90" y="404" width="90" height="44" data-stop="z1"/>
+<text class="d-txt" x="98" y="430">entry 1</text>
+<rect class="d-box" x="180" y="404" width="60" height="44"/>
+<text class="d-txt-3" x="186" y="430">entry …</text>
+<rect class="d-box-2" x="240" y="404" width="100" height="44" stroke-dasharray="3 3"/>
+<text class="d-txt-3" x="250" y="430">free space</text>
+<text class="d-txt-2" x="170" y="478" text-anchor="middle">leaf page = 8,192 bytes</text>
+</g>
+<g data-r="4">
+<text class="d-txt-3" x="0" y="512">+10</text>
+<text class="d-txt-3" x="113" y="512">+18</text>
+<text class="d-txt-3" x="226" y="512">+26</text>
+<rect class="d-box-sig" x="0" y="518" width="113" height="44" data-stop="z2"/>
+<text class="d-txt" x="8" y="538">xmin</text>
+<text class="d-txt-3" x="8" y="554">creating txn</text>
+<rect class="d-box-sig" x="113" y="518" width="113" height="44" data-stop="z2"/>
+<text class="d-txt" x="121" y="538">xmax</text>
+<text class="d-txt-3" x="121" y="554">deleting txn</text>
+<rect class="d-box-sig" x="226" y="518" width="114" height="44" data-stop="z2"/>
+<text class="d-txt" x="234" y="538">undo</text>
+<text class="d-txt-3" x="234" y="554">previous version</text>
+<text class="d-txt-2" x="0" y="592">entry 1: version header, 24 bytes</text>
+</g>
+<g data-r="5">
+<text class="d-txt-b" x="0" y="628">btree.wal</text>
+<text class="d-txt-3" x="70" y="628">redo log, append-only</text>
+<rect class="d-box-2" x="0" y="640" width="340" height="52" stroke-dasharray="3 3"/>
+<rect class="d-box" x="4" y="646" width="148" height="40" data-stop="10"/>
+<line class="d-tick" x1="44" y1="646" x2="44" y2="686"/>
+<line class="d-tick" x1="70" y1="646" x2="70" y2="686"/>
+<line class="d-tick" x1="96" y1="646" x2="96" y2="686"/>
+<text class="d-txt-3" x="10" y="671">lsn</text>
+<text class="d-txt-3" x="49" y="671">len</text>
+<text class="d-txt-3" x="74" y="671">crc</text>
+<text class="d-txt" x="100" y="671">insert</text>
+<rect class="d-box-sig" x="156" y="646" width="148" height="40" data-stop="11"/>
+<line class="d-tick" x1="196" y1="646" x2="196" y2="686"/>
+<line class="d-tick" x1="222" y1="646" x2="222" y2="686"/>
+<line class="d-tick" x1="248" y1="646" x2="248" y2="686"/>
+<text class="d-txt-3" x="162" y="671">lsn</text>
+<text class="d-txt-3" x="201" y="671">len</text>
+<text class="d-txt-3" x="226" y="671">crc</text>
+<text class="d-txt" x="252" y="671">commit</text>
+</g>
+<g data-r="9" class="hd-links">
+<line class="d-line" x1="18" y1="84" x2="18" y2="106" marker-end="url(#ah0n)"/>
+<line class="d-line" x1="100" y1="125" x2="118" y2="125" marker-end="url(#ah0n)"/>
+<line class="d-line" x1="220" y1="125" x2="238" y2="125" marker-end="url(#ah0n)"/>
+<path class="d-line" d="M290 142 V 154 H 170 V 166" marker-end="url(#ah0n)"/>
+<line class="d-line" x1="150" y1="194" x2="90" y2="206"/>
+<line class="d-line" x1="190" y1="194" x2="250" y2="206"/>
+<line class="d-line" x1="65" y1="232" x2="35" y2="244"/>
+<line class="d-line" x1="115" y1="232" x2="125" y2="244"/>
+<line class="d-line" x1="225" y1="232" x2="215" y2="244"/>
+<line class="d-line" x1="275" y1="232" x2="305" y2="244"/>
+<line class="d-line" x1="140" y1="219" x2="198" y2="219" marker-end="url(#ah0n)"/>
+<line class="d-line" x1="70" y1="257" x2="88" y2="257" marker-end="url(#ah0n)"/>
+<line class="d-line" x1="160" y1="257" x2="178" y2="257" marker-end="url(#ah0n)"/>
+<line class="d-line" x1="250" y1="257" x2="268" y2="257" marker-end="url(#ah0n)"/>
+<path class="d-line d-dash" d="M270 270 L 0 318"/>
+<path class="d-line d-dash" d="M340 270 L 340 318"/>
+<path class="d-line d-dash" d="M90 448 L 0 500"/>
+<path class="d-line d-dash" d="M180 448 L 340 500"/>
+<line class="d-tick" x1="0" y1="460" x2="340" y2="460"/>
+<line class="d-tick" x1="0" y1="454" x2="0" y2="466"/>
+<line class="d-tick" x1="340" y1="454" x2="340" y2="466"/>
+<line class="d-tick" x1="0" y1="574" x2="340" y2="574"/>
+<line class="d-tick" x1="0" y1="568" x2="0" y2="580"/>
+<line class="d-tick" x1="340" y1="568" x2="340" y2="580"/>
+</g>
+<g class="hd-sync" data-r="10"><line class="d-line-sig" x1="316" y1="640" x2="316" y2="716"/><text class="d-txt-sig" x="308" y="714" text-anchor="end">fsync: COMMIT returns</text></g>
+</svg>
+          </div>
         </div>
-        <table class="skew-t">
-          <thead>
-            <tr><td></td><th scope="col"><i class="s1" aria-hidden="true"></i>session 1</th><th scope="col"><i class="s2" aria-hidden="true"></i>session 2</th></tr>
-          </thead>
-          <tbody>
-            <tr>
-              <th scope="row">begin</th>
-              <td data-s="session 1"><pre><span class="p">nusa&gt;</span> BEGIN
-<span class="p">  ...&gt;</span> ISOLATION LEVEL SERIALIZABLE;
-<span class="o">BEGIN</span></pre></td>
-              <td data-s="session 2"><pre><span class="p">nusa&gt;</span> BEGIN
-<span class="p">  ...&gt;</span> ISOLATION LEVEL SERIALIZABLE;
-<span class="o">BEGIN</span></pre></td>
-            </tr>
-            <tr>
-              <th scope="row">read</th>
-              <td data-s="session 1"><pre><span class="p">nusa&gt;</span> SELECT count(*) FROM oncall
-<span class="p">  ...&gt;</span> WHERE on_shift;
-<span class="o">count
------
-2
-SELECT 1</span></pre></td>
-              <td data-s="session 2"><pre><span class="p">nusa&gt;</span> SELECT count(*) FROM oncall
-<span class="p">  ...&gt;</span> WHERE on_shift;
-<span class="o">count
------
-2
-SELECT 1</span></pre></td>
-            </tr>
-            <tr>
-              <th scope="row">write</th>
-              <td data-s="session 1"><pre><span class="p">nusa&gt;</span> UPDATE oncall SET on_shift = false
-<span class="p">  ...&gt;</span> WHERE doctor = <span class="s">'ana'</span>;
-<span class="o">UPDATE 1</span></pre></td>
-              <td data-s="session 2"><pre><span class="p">nusa&gt;</span> UPDATE oncall SET on_shift = false
-<span class="p">  ...&gt;</span> WHERE doctor = <span class="s">'budi'</span>;
-<span class="o">UPDATE 1</span></pre></td>
-            </tr>
-            <tr>
-              <th scope="row">commit</th>
-              <td data-s="session 1"><pre><span class="p">nusa&gt;</span> COMMIT;
-<span class="o">COMMIT</span></pre></td>
-              <td data-s="session 2" class="refused"><pre><span class="p">nusa&gt;</span> COMMIT;
-<span class="e">ERROR 40001: serialization conflict; transaction TxnId(11) must retry</span></pre></td>
-            </tr>
-          </tbody>
-        </table>
-        </div>
-        <figcaption id="skew-cap">
-          Two doctors start on shift. Each session sees two and takes one off; the second
-          <code>COMMIT</code> is refused, so one stays on call. In each row session&nbsp;1 ran first.
-          Output unedited apart from the connection banner. <a href="docs/transactions.html#the-retry-loop-required-discipline">Retrying a <code>40001</code></a>
-        </figcaption>
+        <figcaption id="fig0-cap"><b>Fig. 0</b>The row is written into its leaf page first and its record appended to <code>btree.wal</code> right after; <code>COMMIT</code> returns once <code>fsync</code> has the log on disk.</figcaption>
       </figure>
     </div>
+  </div>
+</section>
+
+<!-- ================================================================ transactions -->
+<section class="sec" id="transactions" aria-labelledby="txn-title">
+  <div class="wrap sec-in side">
+    <header>
+      <span class="eyebrow">Transactions</span>
+      <h2 id="txn-title">Two sessions, one refused commit</h2>
+      <p class="lede">
+        Under <code>SERIALIZABLE</code> the engine tracks reads and writes per row and fails a
+        transaction whose result no serial order could produce. The application retries it.
+      </p>
+      <p style="margin-top:24px"><a class="more" href="docs/transactions.html">Isolation levels and retries</a></p>
+    </header>
+    <!-- Two nusadb-cli sessions against one fresh nusadb/nusadb
+         container, after CREATE TABLE oncall (doctor TEXT PRIMARY KEY,
+         on_shift BOOLEAN NOT NULL) and INSERT INTO oncall VALUES ('ana', true),
+         ('budi', true). Within a row, session 1 ran first. Only the connection
+         banner is left out. -->
+    <figure class="skew" aria-labelledby="skew-cap">
+      <div class="skew-panel">
+      <div class="skew-head">
+        <b>Write skew, refused at commit</b>
+        <span>two <code>nusadb-cli</code> sessions, <code>SERIALIZABLE</code></span>
+      </div>
+      <table class="skew-t">
+        <thead>
+          <tr><td></td><th scope="col"><i class="s1" aria-hidden="true"></i>session 1</th><th scope="col"><i class="s2" aria-hidden="true"></i>session 2</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">begin</th>
+            <td data-s="session 1"><pre><span class="p">nusa&gt;</span> BEGIN
+<span class="p">  ...&gt;</span> ISOLATION LEVEL SERIALIZABLE;
+<span class="o">BEGIN</span></pre></td>
+            <td data-s="session 2"><pre><span class="p">nusa&gt;</span> BEGIN
+<span class="p">  ...&gt;</span> ISOLATION LEVEL SERIALIZABLE;
+<span class="o">BEGIN</span></pre></td>
+          </tr>
+          <tr>
+            <th scope="row">read</th>
+            <td data-s="session 1"><pre><span class="p">nusa&gt;</span> SELECT count(*) FROM oncall
+<span class="p">  ...&gt;</span> WHERE on_shift;
+<span class="o">count
+-----
+2
+SELECT 1</span></pre></td>
+            <td data-s="session 2"><pre><span class="p">nusa&gt;</span> SELECT count(*) FROM oncall
+<span class="p">  ...&gt;</span> WHERE on_shift;
+<span class="o">count
+-----
+2
+SELECT 1</span></pre></td>
+          </tr>
+          <tr>
+            <th scope="row">write</th>
+            <td data-s="session 1"><pre><span class="p">nusa&gt;</span> UPDATE oncall SET on_shift = false
+<span class="p">  ...&gt;</span> WHERE doctor = <span class="s">'ana'</span>;
+<span class="o">UPDATE 1</span></pre></td>
+            <td data-s="session 2"><pre><span class="p">nusa&gt;</span> UPDATE oncall SET on_shift = false
+<span class="p">  ...&gt;</span> WHERE doctor = <span class="s">'budi'</span>;
+<span class="o">UPDATE 1</span></pre></td>
+          </tr>
+          <tr>
+            <th scope="row">commit</th>
+            <td data-s="session 1"><pre><span class="p">nusa&gt;</span> COMMIT;
+<span class="o">COMMIT</span></pre></td>
+            <td data-s="session 2" class="refused"><pre><span class="p">nusa&gt;</span> COMMIT;
+<span class="e">ERROR 40001: serialization conflict; transaction TxnId(11) must retry</span></pre></td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+      <figcaption id="skew-cap">
+        Two doctors start on shift. Each session sees two and takes one off; the second
+        <code>COMMIT</code> is refused, so one stays on call. In each row session&nbsp;1 ran first.
+        Output unedited apart from the connection banner. <a href="docs/transactions.html#the-retry-loop-required-discipline">Retrying a <code>40001</code></a>
+      </figcaption>
+    </figure>
   </div>
 </section>
 
