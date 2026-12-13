@@ -10,7 +10,7 @@
      light  #90CAF9  text and strokes on navy panels, the dark-theme accent
      pale   #E3F2FD  the one quiet section, hover and selected states, inline code
    Derived steps (shades and tints of those four, nothing else):
-     button #1976D2  one step darker than blue, so white text on it reads
+     button #1976D2  one step darker than blue: chart bars, the changed-page outline
      link   #1565C0  one step darker again, for running text
      sky    #BBDEFB  tint between pale and light: selection, diagram highlight
      signal #cfe6fb  tint for the durability marks in the diagrams (crc, fsync)
@@ -35,7 +35,9 @@
      on signal #cfe6fb    ink 12.9 . ink-3 4.7
      on light #90CAF9     ink 9.4 (the changed pages in Fig. 1)
      amber tint #fdf7ea   amber 5.6 . navy 8.1 . ink-3 5.6
-     button               white on #1976D2 4.6, hover white on #1565C0 5.8
+     button               white on navy #0D47A1 8.6, hover white on #1565C0 5.8;
+                          dark theme: #07152e on blue #2196F3 5.8, hover on
+                          light #90CAF9 10.4
      panel #0b2550        text #e6effb 13.0 . output #c9d6ea 10.3 . notes
      (hero, code blocks)  #a9bcdc 7.8 . comments #9fb2d3 7.0 . keywords
                           #90CAF9 8.6 . literals #BBDEFB 10.7 . white 15.1 .
@@ -93,7 +95,7 @@
   --accent: var(--blue);
   --eyebrow: var(--blue-link);
   --select: var(--sky);
-  --btn-bg: var(--blue-btn);
+  --btn-bg: var(--navy);
   --btn-hover: var(--blue-link);
   --btn-ink: #ffffff;
   --icode-bg: var(--pale);
@@ -171,7 +173,7 @@
   --ink: #e6effb; --ink-2: #c3d1e8; --ink-3: #9fb2d3; --heading: #ffffff;
   --line: #1a3260; --line-2: #11284f; --line-3: #23407a;
   --link: var(--light); --link-hover: #ffffff; --accent: var(--light); --eyebrow: var(--light); --select: #1d4a85;
-  --icode-bg: #11284f; --icode-ink: #e6effb; --pill-bg: #11284f; --pill-ink: #ffffff;
+  --icode-bg: #11284f; --icode-ink: #e6effb; --pill-bg: #11284f; --pill-ink: #ffffff; --btn-bg: var(--blue); --btn-hover: var(--light); --btn-ink: #07152e;
   --shadow: none; --shadow-panel: 0 28px 56px -32px rgba(0, 0, 0, .7);
   --warn: #f0c27a; --warn-line: #8a6a2a; --warn-bg: #2a2214;
   --panel: #0b2550; --panel-bar: #0e2c5e; --panel-line: #23407a;
@@ -188,7 +190,7 @@
     --ink: #e6effb; --ink-2: #c3d1e8; --ink-3: #9fb2d3; --heading: #ffffff;
     --line: #1a3260; --line-2: #11284f; --line-3: #23407a;
     --link: var(--light); --link-hover: #ffffff; --accent: var(--light); --eyebrow: var(--light); --select: #1d4a85;
-    --icode-bg: #11284f; --icode-ink: #e6effb; --pill-bg: #11284f; --pill-ink: #ffffff;
+    --icode-bg: #11284f; --icode-ink: #e6effb; --pill-bg: #11284f; --pill-ink: #ffffff; --btn-bg: var(--blue); --btn-hover: var(--light); --btn-ink: #07152e;
     --shadow: none; --shadow-panel: 0 28px 56px -32px rgba(0, 0, 0, .7);
     --warn: #f0c27a; --warn-line: #8a6a2a; --warn-bg: #2a2214;
     --panel: #0b2550; --panel-bar: #0e2c5e; --panel-line: #23407a;
