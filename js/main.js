@@ -1,6 +1,6 @@
 /* Shared behaviour for the NusaDB site: theme toggle, menus, copy buttons,
-   tabs, the on-page contents list, chart tooltips, and the two moving
-   figures on the home page. No framework and no build step. Every page reads fine
+   tabs, the on-page contents list, chart tooltips, and the write-path figure
+   on the home page. No framework and no build step. Every page reads fine
    without this file; it only adds the controls that need a script. */
 
 (function () {
@@ -356,134 +356,79 @@
     }
   }
 
-  /* ---- hero: Fig. 0 draws itself, then one statement walks it ---------- */
+  /* ---- hero: the two sessions replay in time order ---------------------- */
 
-  /* Outlines draw (stroke-dashoffset) row by row, then the connectors, then
-     the labels fade in. A marker then follows one INSERT from the wire frame
-     to the page and on to the log, filling each cell it reaches for a moment,
-     and leaves. Nothing loops. Outlines are drawn on temporary copies with no
-     fill; the real shapes and labels only change opacity, so the drawing a
-     screen reader or a still page gets is the finished one. */
-  var hero = document.querySelector(".hero-fig");
-  if (hero && !reduceMotion && "animate" in Element.prototype) (function () {
-    var NS = "http://www.w3.org/2000/svg", EASE = "cubic-bezier(.2,.7,.2,1)";
-    var running = [], extras = [], timers = [];
-    function svgNow() {
-      return [].filter.call(hero.querySelectorAll(".fig-scroll svg"), function (v) { return v.getBoundingClientRect().width > 0; })[0];
-    }
-    function anim(el, frames, ms, delay, ease) {
-      var a = el.animate(frames, { duration: ms, delay: delay || 0, easing: ease || EASE, fill: "backwards" });
-      running.push(a);
-      return a;
-    }
-    function make(tag, attrs, parent) {
-      var el = document.createElementNS(NS, tag);
-      for (var k in attrs) el.setAttribute(k, attrs[k]);
-      parent.appendChild(el);
-      extras.push(el);
-      return el;
-    }
-    function length(el) {
-      if (el.getTotalLength) return el.getTotalLength();
-      var b = el.getBBox();
-      return 2 * (b.width + b.height);
-    }
-    function stop() {
-      running.forEach(function (a) { a.cancel(); });
-      timers.forEach(clearTimeout);
-      extras.forEach(function (el) { el.remove(); });
-      running = []; extras = []; timers = [];
-    }
-    function stopBox(svg, key) {
-      var els = svg.querySelectorAll('[data-stop="' + key + '"]'), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      [].forEach.call(els, function (el) {
-        var b = el.getBBox();
-        x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height);
+  /* Row by row, session 1 then session 2; output lands after the statement
+     and the refused COMMIT comes last. Only opacity changes, so a screen
+     reader has the whole table; the end state is the static table. */
+  var skew = document.querySelector(".skew");
+  if (skew && motion) afterPaint(function () {
+    var cells = [];
+    skew.querySelectorAll(".skew-t td pre").forEach(function (pre) {
+      // one block per line, re-opening a span cut by a line break
+      var out = [], cur = "", open = "";
+      pre.innerHTML.split(/(<span class="[^"]*">|<\/span>|\n)/).forEach(function (t) {
+        if (t === "\n") { out.push(cur + (open && "</span>")); cur = open; return; }
+        if (t.indexOf("<span") === 0) open = t; else if (t === "</span>") open = "";
+        cur += t;
       });
-      return els.length ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
-    }
-    function draw(svg) {
-      var over = make("g", { "aria-hidden": "true" }, svg);
-      var rowStart = function (r) { return r === 9 ? 760 : r === 10 ? 1540 : r * 120; };
-      svg.querySelectorAll("[data-r]").forEach(function (g) {
-        var r = +g.getAttribute("data-r"), t0 = rowStart(r);
-        g.querySelectorAll("rect, line, path").forEach(function (el) {
-          var dashed = el.hasAttribute("stroke-dasharray") || el.classList.contains("d-dash");
-          if (!dashed) {
-            var c = el.cloneNode(false), len = length(el) + 2;
-            c.removeAttribute("marker-end"); c.removeAttribute("data-stop");
-            c.setAttribute("style", "fill:none;stroke-dasharray:" + len + " " + len);
-            over.appendChild(c);
-            anim(c, [{ strokeDashoffset: len }, { strokeDashoffset: 0 }], r === 10 ? 300 : 480, t0);
-          }
-          anim(el, [{ opacity: 0 }, { opacity: 1 }], 340, t0 + (dashed ? 80 : 300));
-        });
-        g.querySelectorAll("text").forEach(function (el) {
-          anim(el, [{ opacity: 0 }, { opacity: 1 }], 380, r === 10 ? 1640 : 1160 + 70 * Math.min(r, 6));
-        });
-      });
-      // the copies go once the real outlines are fully back
-      timers.push(setTimeout(function () { over.remove(); }, 2100));
-      return 2200;
-    }
-    function walk(svg, t) {
-      var layer = make("g", { "aria-hidden": "true" }, svg);
-      var keys = svg.getAttribute("data-route").split(" ");
-      var dot = make("circle", { r: 4, "class": "hd-dot" }, layer);
-      var frames = [], at = 0, prev = null, SEG = 60, DWELL = 50;
-      function key(x, y, o) { frames.push({ transform: "translate(" + x + "px," + y + "px)", opacity: o, at: at }); }
-      keys.forEach(function (k) {
-        if (k === "|") { key(prev.x, prev.y, 0); prev = null; return; }
-        var p, b = null;
-        if (k.indexOf(",") > 0) { p = k.split(","); p = { x: +p[0], y: +p[1] }; }
-        else { b = stopBox(svg, k); if (!b) return; p = { x: b.x + b.w / 2, y: b.y + b.h / 2 }; }
-        if (prev) at += SEG + Math.min(130, Math.hypot(p.x - prev.x, p.y - prev.y) * 0.35);
-        else { if (frames.length) at += 120; key(p.x, p.y, 0); at += 120; }
-        key(p.x, p.y, 1);
-        if (b) {
-          var hit = make("rect", { x: b.x, y: b.y, width: b.w, height: b.h, rx: 4, "class": "hd-hit" }, layer);
-          layer.insertBefore(hit, dot);
-          anim(hit, [{ opacity: 0 }, { opacity: 0.26, offset: 0.25 }, { opacity: 0 }], 520, t + at);
-          at += DWELL; key(p.x, p.y, 1);
-        }
-        prev = p;
-      });
-      at += 220; key(prev.x, prev.y, 0);
-      var a = anim(dot, frames.map(function (f) {
-        return { transform: f.transform, opacity: f.opacity, offset: f.at / at, easing: EASE };
-      }), at, t, "linear");
-      a.onfinish = function () { stop(); };
-    }
-    function play() {
-      stop();
-      var svg = svgNow();
-      if (!svg) return;
-      walk(svg, draw(svg));
-      hero.classList.add("hd-on");
-    }
-    var btn = document.getElementById("hdReplay");
-    if (btn) btn.addEventListener("click", play);
-    // Measuring the drawing forces layout, so it waits for the first frame;
-    // CSS keeps the drawing blank until then. Start on sight. If the page
-    // came so late that the finished drawing is already showing, leave it;
-    // Replay still works.
-    afterPaint(function () {
-      if (!IO || (performance.now() > 1800 && hero.getBoundingClientRect().top < innerHeight)) { hero.classList.add("hd-on"); return; }
-      var svg = svgNow();
-      if (svg) { draw(svg); running.forEach(function (a) { a.pause(); }); }
-      hero.classList.add("hd-on");
-      onSight([hero], function () { play(); }, { threshold: 0.3 });
+      out.push(cur);
+      pre.innerHTML = '<span class="ln">' + out.join('</span><span class="ln">') + "</span>";
+      cells.push(pre);
     });
-  })();
+    var timers = [];
+    var replay = function () {
+      timers.forEach(clearTimeout);
+      timers = [];
+      skew.classList.remove("rd");
+      skew.querySelectorAll(".on, .hit").forEach(function (el) { el.classList.remove("on", "hit"); });
+      skew.classList.add("rp");
+      var t = 300, at = function (el, c, ms) { timers.push(setTimeout(function () { el.classList.add(c); }, ms)); };
+      cells.forEach(function (pre) {
+        var typed = true;
+        at(pre.closest("tr"), "on", t);
+        pre.querySelectorAll(".ln").forEach(function (ln) {
+          var now = !!ln.querySelector(".p");
+          if (now) t += 90; else if (typed) t += 150;
+          typed = now;
+          at(ln, "on", t);
+        });
+        t += 60;
+      });
+      at(skew.querySelector("td.refused"), "hit", t - 60);
+      timers.push(setTimeout(function () { skew.classList.replace("rp", "rd"); }, t + 500));
+    };
+    // corner of the table; title bar on a phone
+    [skew.querySelector(".skew-t thead td"), skew.querySelector(".skew-head")].forEach(function (host, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "rp-btn" + (i ? " m" : "");
+      b.textContent = "Replay";
+      b.setAttribute("aria-label", "Replay the two sessions");
+      b.addEventListener("click", replay);
+      host.appendChild(b);
+    });
+    replay();
+  });
 
   /* ---- home: blocks below the fold fade up once ------------------------ */
 
+  // Columns in a row follow by 80 ms; the chart's bars grow once.
   if (motion && document.querySelector(".hero")) afterPaint(function () {
-    var units = [].filter.call(document.querySelectorAll(".sec > .wrap > *"), function (el) {
-      return el.getBoundingClientRect().top > innerHeight * 0.92;
+    var units = [], G = ".facts, .fit-cards, .install-grid";
+    document.querySelectorAll(".sec > .wrap > *").forEach(function (el) {
+      var gs = el.matches(G) ? [el] : el.querySelectorAll(G);
+      if (!gs.length) units.push(el);
+      gs.forEach(function (g) {
+        [].forEach.call(g.children, function (k, i) { k.style.transitionDelay = i * 80 + "ms"; units.push(k); });
+      });
     });
+    units = units.filter(function (el) { return el.getBoundingClientRect().top > innerHeight * 0.92; });
     units.forEach(function (el) { el.classList.add("rv-u"); });
     onSight(units, function (el) { el.classList.add("in"); });
+    var charts = document.querySelectorAll(".chart");
+    charts.forEach(function (c) { c.classList.add("grow"); });
+    onSight(charts, function (c) { c.classList.add("in"); }, { threshold: 0.4 });
   });
 
   /* ---- year stamp ------------------------------------------------------ */

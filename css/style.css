@@ -918,83 +918,131 @@ tbody tr:hover td { background: var(--raised); }
 }
 
 /* ---------- motion ----------
-   Little moves, and what does explains something: the hero drawing draws
-   itself once and one marker walks a statement's path, Fig. 1 runs the
-   write path, sections fade in as they arrive. The rest is quiet feedback
-   (copy, the theme switch, the contents marker). One easing, three
-   durations. Hidden start states are set by script, or by CSS only under
-   html.js with motion allowed, so without script or with reduced motion
-   everything shows in its final state. */
+   One easing set and three durations for the whole site. Motion explains a
+   mechanism (the hero replay, Fig. 1, the chart) or answers an action (hover,
+   press, copy). Only transform and opacity move, except colour fades on
+   hover. Every hidden start state is set by script on elements it then
+   reveals, so without script, or with reduced motion, everything is shown in
+   its final state. */
 :root {
-  --ease-out: cubic-bezier(.2, .7, .2, 1);
-  --t-fast: 150ms;     /* colour, toggles */
-  --t-ui: 240ms;       /* contents marker, icons */
-  --t-reveal: 520ms;   /* sections arriving */
+  --ease-out: cubic-bezier(.2, .7, .2, 1);   /* things arriving */
+  --ease-io: cubic-bezier(.45, 0, .2, 1);    /* things moving between states */
+  --t-fast: 150ms;                            /* press, colour */
+  --t-ui: 240ms;                              /* hover, toggles */
+  --t-reveal: 560ms;                          /* sections arriving */
 }
 
-/* sections: a fade and 8 px, once, set on blocks below the fold by script */
-html.js .rv-u { opacity: 0; transform: translateY(8px); }
+/* section reveal: script adds .rv-u to elements below the fold, then .in */
+html.js .rv-u { opacity: 0; transform: translateY(10px); }
 html.js .rv-u.in { opacity: 1; transform: none; transition: opacity var(--t-reveal) var(--ease-out), transform var(--t-reveal) var(--ease-out); }
 
-/* hero drawing (Fig. 0). The wide drawing reads at 11 px and up from 800 px;
-   below that a stacked drawing takes its place. */
-.hero-fig .hd-narrow { display: none; }
-.hero-fig .fig-scroll { padding: 16px 16px 12px; }
-.hero-fig .ctl { display: none; }
-html.js .hero-fig .ctl { display: inline-flex; gap: 6px; align-items: center; }
-.hd-dot { fill: var(--signal-line); }
-.hd-hit { fill: var(--signal-line); stroke: none; opacity: 0; pointer-events: none; }
-@media (max-width: 1080px) { .hero-fig .hd-wide { max-width: 860px; } }
-@media (max-width: 799px) {
-  .hero-fig .hd-wide { display: none; }
-  .hero-fig .hd-narrow { display: block; max-width: 480px; }
-  .hero-fig .fig-scroll { padding: 14px 8px 10px; }
-}
+/* hero replay. Before script runs, the session cells stay blank for at most
+   2.5 s; if script never runs they then appear on their own. */
 @media (prefers-reduced-motion: no-preference) {
-  /* Blank until the script draws it; if the script never runs, the drawing
-     shows after 2 s (no fill mode, so the end state is the plain drawing). */
-  @keyframes hd-wait { from { opacity: 0; } to { opacity: 0; } }
-  html.js .hero-fig .fig-scroll svg { animation: hd-wait 2s linear; }
+  @keyframes rp-wait { from { opacity: 0; } to { opacity: 0; } }
+  html.js .skew-t tbody { animation: rp-wait 2.5s linear both; }
 }
-@media (prefers-reduced-motion: reduce) { html.js .hero-fig .ctl { display: none; } }
-html.js .hero-fig.hd-on .fig-scroll svg { animation: none; }
+html.js .skew.rp .skew-t tbody, html.js .skew.rd .skew-t tbody { animation: none; }
+.skew-t .ln { display: block; }
+.skew.rp .ln { opacity: 0; transform: translateY(4px); transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out); }
+.skew.rp .ln.on { opacity: 1; transform: none; }
+.skew.rp tbody th { opacity: .4; transition: opacity var(--t-ui) var(--ease-out); }
+.skew.rp tbody tr.on th { opacity: 1; }
+.skew.rp td.refused { background: transparent; box-shadow: none; position: relative; }
+.skew.rp td.refused > pre { position: relative; }
+.skew.rp td.refused::before, .skew.rp td.refused::after { content: ""; position: absolute; top: 0; bottom: 0; }
+.skew.rp td.refused::before { left: 0; right: 0; background: var(--refused); opacity: 0; transition: opacity 420ms var(--ease-out); }
+.skew.rp td.refused::after { left: 0; width: 2px; background: var(--code-e); transform: scaleY(0); transform-origin: top; transition: transform 320ms var(--ease-io); }
+.skew.rp td.refused.hit::before { opacity: 1; }
+.skew.rp td.refused.hit::after { transform: none; }
+.skew-t thead td { position: relative; }
+.rp-btn {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  font: 500 11.5px/1 var(--mono); color: var(--code-note); background: transparent;
+  border: 1px solid var(--panel-line); border-radius: 6px; padding: 5px 7px; cursor: pointer;
+  transition: color var(--t-fast) ease, border-color var(--t-fast) ease;
+}
+.rp-btn:hover { color: #ffffff; border-color: var(--light); }
+.rp-btn.m { display: none; top: 12px; right: 14px; left: auto; transform: none; }
+@media (max-width: 640px) {
+  html.js .skew-head { position: relative; }
+  .rp-btn.m { display: block; }
+  .skew.rp td.refused { border-left-color: #ffffff; }
+  .skew.rp td.refused::after { left: -2px; }
+}
 
-/* Fig. 1: records slide in as they are appended and leave oldest first */
+/* Fig. 1: records slide in from the left as they are appended, and leave
+   the same way, one after another, when the log is truncated. */
 .lf-frame > * { transition: transform .4s var(--ease-out); }
 .lf-frame { transition: opacity .4s var(--ease-out); }
 .lf-frame.off { opacity: 0; }
 .lf-frame.off > * { transform: translateX(-14px); }
 
-/* colour fades on hover */
-.btn { transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease, color var(--t-fast) ease; }
-.ctl button, .icon-btn, .mast-nav a { transition: color var(--t-fast) ease, background-color var(--t-fast) ease; }
+/* chart: each pair of bars grows from its axis, the values follow */
+html.js .chart.grow .bar { transform: scaleX(0); transform-box: fill-box; transform-origin: left; }
+html.js .chart.grow .val { opacity: 0; }
+html.js .chart.grow.in .bar { transform: none; transition: transform 620ms var(--ease-io); }
+html.js .chart.grow.in .val { opacity: 1; transition: opacity 300ms var(--ease-out) 520ms; }
+
+/* buttons and links: colour on hover, a 1 px press */
+.btn { transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease, color var(--t-fast) ease, transform var(--t-fast) var(--ease-out); }
+.btn:active, .ctl button:active, html.js .copy:active { transform: translateY(1px); }
+.ctl button { transition: color var(--t-fast) ease, background-color var(--t-fast) ease, transform var(--t-fast) var(--ease-out); }
+.more::after, .skew figcaption a::after { display: inline-block; content: "\2192"; margin-left: .3em; transition: transform var(--t-ui) var(--ease-out); }
+.more:hover::after, .skew figcaption a:hover::after { transform: translateX(3px); }
+
+/* masthead: an underline grows under the link you point at, and sits
+   under the current page */
+.mast-nav a { position: relative; transition: color var(--t-fast) ease, background-color var(--t-fast) ease; }
+.mast-nav a::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: 3px; height: 2px; border-radius: 2px;
+  background: var(--blue); transform: scaleX(0); transform-origin: left; transition: transform var(--t-ui) var(--ease-out);
+}
+.mast-nav a:hover::after, .mast-nav a[aria-current="page"]::after { transform: scaleX(1); }
 
 /* copy: the label turns into a check and "Copied" */
-html.js .copy { transition: color var(--t-fast) ease, border-color var(--t-fast) ease; }
+html.js .copy { transition: color var(--t-fast) ease, border-color var(--t-fast) ease, transform var(--t-fast) var(--ease-out); }
 .copy[data-done="1"]::before {
   content: ""; width: 9px; height: 5px; margin: -3px 1px 0 0;
   border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(-45deg);
   animation: chk var(--t-ui) var(--ease-out);
 }
-@keyframes chk { from { opacity: 0; } }
+@keyframes chk { from { opacity: 0; transform: rotate(-45deg) scale(.4); } }
 
 /* theme: colours cross-fade for a moment when the toggle is used */
 html.theme-x, html.theme-x *, html.theme-x *::before, html.theme-x *::after {
   transition: background-color 300ms ease, color 300ms ease, border-color 300ms ease, fill 300ms ease, stroke 300ms ease !important;
 }
 #themeBtn.swap svg { animation: ico var(--t-ui) var(--ease-out); }
-@keyframes ico { from { opacity: 0; } }
+@keyframes ico { from { opacity: 0; transform: scale(.8); } }
+.icon-btn { transition: color var(--t-fast) ease, background-color var(--t-fast) ease; }
 
 /* docs contents: one marker slides to the section being read */
 .toc ul { position: relative; }
-.toc-mark { position: absolute; left: -1px; top: 0; width: 2px; height: 0; background: var(--blue); border-radius: 2px; transition: transform var(--t-ui) var(--ease-out), opacity var(--t-ui) ease; opacity: 0; pointer-events: none; }
+.toc-mark { position: absolute; left: -1px; top: 0; width: 2px; height: 0; background: var(--blue); border-radius: 2px; transition: transform var(--t-ui) var(--ease-io), opacity var(--t-ui) ease; opacity: 0; pointer-events: none; }
 .toc.has-mark a.on { border-left-color: transparent; }
 .toc a { transition: color var(--t-fast) ease; }
 
-/* FAQ: an answer fades in when it opens */
-.faq details[open] > div { animation: settle 260ms var(--ease-out); }
-@keyframes settle { from { opacity: 0; } }
+/* hairline accents on hover */
+.card { position: relative; }
+.card::after, .install-grid > section::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 2px;
+  background: var(--blue); transform: scaleX(0); transform-origin: left; transition: transform 420ms var(--ease-out);
+}
+.install-grid > section { position: relative; }
+.install-grid > section + section::after { left: 0; }
+.card:hover::after, .install-grid > section:hover::after { transform: scaleX(1); }
+.fitlist li { transition: color var(--t-fast) ease; }
+.fitlist li:hover { color: var(--ink); }
+.cards a { transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease, transform var(--t-ui) var(--ease-out); }
+.cards a:hover { transform: translateY(-2px); }
+
+/* FAQ: an answer settles in when it opens */
+.faq details[open] > div { animation: settle 300ms var(--ease-out); }
+@keyframes settle { from { opacity: 0; transform: translateY(-4px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  html.js .rv-u { opacity: 1 !important; transform: none !important; }
+  html.js .rv-u, .skew.rp .ln, html.js .chart.grow .bar, html.js .chart.grow .val { opacity: 1 !important; transform: none !important; }
+  html.js .skew-t tbody { animation: none !important; }
+  .cards a:hover, .btn:active { transform: none; }
 }
