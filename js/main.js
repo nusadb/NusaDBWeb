@@ -9,6 +9,19 @@
   var root = document.documentElement;
   root.classList.add("js");
   var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var IO = "IntersectionObserver" in window;
+  var motion = !reduceMotion && IO;
+  // Work that needs layout waits until the first frame is on screen.
+  function afterPaint(fn) { requestAnimationFrame(function () { setTimeout(fn, 0); }); }
+  // Calls fn once for each element the first time it comes on screen.
+  function onSight(els, fn, opts) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { io.unobserve(en.target); fn(en.target); }
+      });
+    }, opts || { rootMargin: "0px 0px -8% 0px" });
+    els.forEach(function (el) { io.observe(el); });
+  }
 
   /* ---- colour scheme -------------------------------------------------- */
 
@@ -38,8 +51,15 @@
       var next = currentTheme() === "dark" ? "light" : "dark";
       root.setAttribute("data-theme", next);
       try { localStorage.setItem(KEY, next); } catch (e) { /* ignore */ }
+      if (!reduceMotion) {
+        // Colours cross-fade for a moment; the new icon fades in.
+        root.classList.add("theme-x");
+        setTimeout(function () { root.classList.remove("theme-x"); }, 320);
+      }
       paint();
+      if (!reduceMotion) themeBtn.classList.add("swap");
     });
+    themeBtn.addEventListener("animationend", function () { themeBtn.classList.remove("swap"); });
   }
 
   /* ---- masthead + sidebar toggles ------------------------------------ */
@@ -61,11 +81,16 @@
 
   // The header is borderless at the top of the page and gains a rule once
   // the page scrolls under it. Without script the rule is always there.
+  // A 5 px marker at the top of the page tells when it has scrolled away.
   var mast = document.querySelector(".masthead");
-  if (mast) {
-    var edge = function () { mast.classList.toggle("scrolled", window.scrollY > 4); };
-    window.addEventListener("scroll", edge, { passive: true });
-    edge();
+  if (mast && IO) {
+    var top = document.createElement("div");
+    top.setAttribute("aria-hidden", "true");
+    top.style.cssText = "position:absolute;top:0;left:0;width:1px;height:5px;pointer-events:none";
+    document.body.appendChild(top);
+    new IntersectionObserver(function (en) {
+      mast.classList.toggle("scrolled", !en[0].isIntersecting);
+    }).observe(top);
   }
 
   var sideBtn = document.querySelector(".sidebar-toggle");
@@ -175,20 +200,40 @@
       });
       tocBox.appendChild(ul);
       var links = tocBox.querySelectorAll("a");
+      // The current section is the last heading above a line 100 px down.
+      // Observers fire when a heading crosses it or a block crosses the
+      // window's edge; one marker slides to the current entry.
+      var cur = -1, mark = null;
+      if (!tocBox.classList.contains("toc-inline")) {
+        mark = document.createElement("i");
+        mark.className = "toc-mark";
+        mark.setAttribute("aria-hidden", "true");
+        ul.appendChild(mark);
+        tocBox.classList.add("has-mark");
+      }
       var spy = function () {
         var best = 0;
         for (var i = 0; i < heads.length; i++) {
-          if (heads[i].getBoundingClientRect().top - 100 <= 0) best = i; else break;
+          if (heads[i].getBoundingClientRect().top <= 100) best = i; else break;
         }
+        if (best === cur) return;
+        cur = best;
         links.forEach(function (l, i) { l.classList.toggle("on", i === best); });
+        if (mark) {
+          var l = links[best];
+          mark.style.height = l.offsetHeight + "px";
+          mark.style.transform = "translateY(" + l.offsetTop + "px)";
+          mark.style.opacity = "1";
+        }
       };
-      var queued = false;
-      window.addEventListener("scroll", function () {
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(function () { spy(); queued = false; });
-      }, { passive: true });
-      spy();
+      if (IO) {
+        var o1 = new IntersectionObserver(spy, { rootMargin: "-100px 0px 0px 0px" });
+        var o2 = new IntersectionObserver(spy);
+        heads.forEach(function (h) { o1.observe(h); });
+        [].forEach.call(prose.children, function (el) { o2.observe(el); });
+      } else {
+        spy();
+      }
     }
   }
 
@@ -251,10 +296,11 @@
 
     function render(n) {
       step = n;
-      frames.forEach(function (f) {
+      frames.forEach(function (f, i) {
         var s = +f.getAttribute("data-step");
-        var visible = s <= n && n < 7;
-        f.style.opacity = visible ? "1" : "0";
+        // On truncation the records leave oldest first.
+        f.style.transitionDelay = n === 7 ? i * 70 + "ms" : "";
+        f.classList.toggle("off", !(s <= n && n < 7));
       });
       pages.forEach(function (p) {
         var touched = +p.getAttribute("data-dirty") <= n;
@@ -273,40 +319,117 @@
       state.innerHTML = LABELS[n];
     }
 
+    // How long each step stays: commits and the checkpoint hold longer.
+    var HOLD = [1300, 1000, 1000, 1500, 1000, 1500, 2200, 1700];
     function tick() { render((step + 1) % LABELS.length); }
+    function loop() { timer = setTimeout(function () { tick(); loop(); }, HOLD[step]); }
     function play() {
       if (timer) return;
-      timer = setInterval(tick, 1500);
+      // While it plays by itself the caption is not read out at every step.
+      state.setAttribute("aria-live", "off");
+      loop();
       playBtn.textContent = "Pause";
     }
+    function halt() { clearTimeout(timer); timer = null; }
     function pause() {
-      clearInterval(timer);
-      timer = null;
+      halt();
       playBtn.textContent = "Play";
     }
     playBtn.addEventListener("click", function () { if (timer) pause(); else play(); });
-    stepBtn.addEventListener("click", function () { pause(); tick(); });
+    stepBtn.addEventListener("click", function () { pause(); state.setAttribute("aria-live", "polite"); tick(); });
 
-    if (reduceMotion || !("IntersectionObserver" in window)) {
+    if (!motion) {
       pause();
       render(5);
     } else {
-      // Start from an empty log the first time the figure is on screen, and
-      // stop the loop whenever it scrolls away.
-      var started = false;
+      // Empty log off screen; plays while on screen unless paused by hand.
+      render(0);
+      playBtn.textContent = "Play";
+      var wants = true;
+      playBtn.addEventListener("click", function () { wants = !!timer; });
+      stepBtn.addEventListener("click", function () { wants = false; });
       new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
-          if (en.isIntersecting) {
-            if (!started) { started = true; render(0); }
-            if (playBtn.textContent !== "Play" || !started) play();
-          } else if (timer) {
-            clearInterval(timer);
-            timer = null;
-          }
+          if (en.isIntersecting) { if (wants) play(); } else if (timer) { halt(); playBtn.textContent = "Play"; }
         });
       }, { threshold: 0.35 }).observe(fig);
     }
   }
+
+  /* ---- hero: the two sessions replay in time order ---------------------- */
+
+  /* Row by row, session 1 then session 2; output lands after the statement
+     and the refused COMMIT comes last. Only opacity changes, so a screen
+     reader has the whole table; the end state is the static table. */
+  var skew = document.querySelector(".skew");
+  if (skew && motion) afterPaint(function () {
+    var cells = [];
+    skew.querySelectorAll(".skew-t td pre").forEach(function (pre) {
+      // one block per line, re-opening a span cut by a line break
+      var out = [], cur = "", open = "";
+      pre.innerHTML.split(/(<span class="[^"]*">|<\/span>|\n)/).forEach(function (t) {
+        if (t === "\n") { out.push(cur + (open && "</span>")); cur = open; return; }
+        if (t.indexOf("<span") === 0) open = t; else if (t === "</span>") open = "";
+        cur += t;
+      });
+      out.push(cur);
+      pre.innerHTML = '<span class="ln">' + out.join('</span><span class="ln">') + "</span>";
+      cells.push(pre);
+    });
+    var timers = [];
+    var replay = function () {
+      timers.forEach(clearTimeout);
+      timers = [];
+      skew.classList.remove("rd");
+      skew.querySelectorAll(".on, .hit").forEach(function (el) { el.classList.remove("on", "hit"); });
+      skew.classList.add("rp");
+      var t = 300, at = function (el, c, ms) { timers.push(setTimeout(function () { el.classList.add(c); }, ms)); };
+      cells.forEach(function (pre) {
+        var typed = true;
+        at(pre.closest("tr"), "on", t);
+        pre.querySelectorAll(".ln").forEach(function (ln) {
+          var now = !!ln.querySelector(".p");
+          if (now) t += 90; else if (typed) t += 150;
+          typed = now;
+          at(ln, "on", t);
+        });
+        t += 60;
+      });
+      at(skew.querySelector("td.refused"), "hit", t - 60);
+      timers.push(setTimeout(function () { skew.classList.replace("rp", "rd"); }, t + 500));
+    };
+    // corner of the table; title bar on a phone
+    [skew.querySelector(".skew-t thead td"), skew.querySelector(".skew-head")].forEach(function (host, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "rp-btn" + (i ? " m" : "");
+      b.textContent = "Replay";
+      b.setAttribute("aria-label", "Replay the two sessions");
+      b.addEventListener("click", replay);
+      host.appendChild(b);
+    });
+    replay();
+  });
+
+  /* ---- home: blocks below the fold fade up once ------------------------ */
+
+  // Columns in a row follow by 80 ms; the chart's bars grow once.
+  if (motion && document.querySelector(".hero")) afterPaint(function () {
+    var units = [], G = ".facts, .fit-cards, .install-grid";
+    document.querySelectorAll(".sec > .wrap > *").forEach(function (el) {
+      var gs = el.matches(G) ? [el] : el.querySelectorAll(G);
+      if (!gs.length) units.push(el);
+      gs.forEach(function (g) {
+        [].forEach.call(g.children, function (k, i) { k.style.transitionDelay = i * 80 + "ms"; units.push(k); });
+      });
+    });
+    units = units.filter(function (el) { return el.getBoundingClientRect().top > innerHeight * 0.92; });
+    units.forEach(function (el) { el.classList.add("rv-u"); });
+    onSight(units, function (el) { el.classList.add("in"); });
+    var charts = document.querySelectorAll(".chart");
+    charts.forEach(function (c) { c.classList.add("grow"); });
+    onSight(charts, function (c) { c.classList.add("in"); }, { threshold: 0.4 });
+  });
 
   /* ---- year stamp ------------------------------------------------------ */
 

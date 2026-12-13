@@ -644,8 +644,7 @@ SELECT 1</span></pre></td>
             <p class="sub" style="margin:12px 0 0">A sealed page takes 8,220 bytes instead of 8,192, and a log record 28 bytes more. Pages already in the cache cost nothing extra.</p>
           </div>
           <div class="conditions">
-            <p>Hardware: an Apple Silicon MacBook Pro, macOS (Darwin 25.5), local disk, no container, release builds. The encryption figures are from the engine's own architecture notes (2026-10-14, Apple M-series laptop).</p>
-            <p>Measurements over the wire include the round trip through the Python driver on loopback. The engine probe runs in process.</p>
+            <p>Measured on an Apple Silicon MacBook Pro with a local disk, release builds, outside a container. Times taken over the wire include the round trip through the Python driver on loopback.</p>
           </div>
       </div>
     </div>
