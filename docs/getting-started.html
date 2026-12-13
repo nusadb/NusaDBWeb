@@ -75,7 +75,6 @@
 <li><a href="https://hub.docker.com/r/nusadb/nusadb">Container image</a></li>
 <li><a href="https://github.com/nusadb/nusadb/releases">Release archives</a></li>
 </ul>
-<p class="side-ver">Documents <b>0.1.0-beta.22</b><br />engine <a href="https://github.com/nusadb/nusadb/commit/2e497082">2e497082</a></p>
 </div>
     </aside>
     <main class="prose" id="main">
@@ -119,10 +118,10 @@ docker exec -it nusadb nusadb-cli --user app</pre></div>
 <div class="code"><div class="code-bar"><span>output</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="o">nusadb-cli (NusaDB), type \q to quit</span>
 <span class="o">connected to 127.0.0.1:5678 as app</span>
-<span class="o">SELECT version();</span>
-<span class="o">version</span>
-<span class="o">--------------------</span>
-<span class="o">NusaDB 0.1.0-beta.22</span>
+<span class="o">SELECT current_user, current_database();</span>
+<span class="o">current_user | current_database</span>
+<span class="o">-------------+-----------------</span>
+<span class="o">app          | nusadb</span>
 <span class="o">SELECT 1</span></pre></div>
 <p>NusaDB has its own wire protocol, so a client built for another database engine gets no answer to its handshake and appears to hang. Use <code>nusadb-cli</code>, one of the <a href="#connecting-from-a-program">drivers</a>, or a client written against the <a href="https://github.com/nusadb/nusadb/blob/master/docs/wire-protocol.md">protocol specification</a>. SQL written for other engines usually runs unchanged over a NusaDB connection.</p>
 <h2 id="a-worked-example">A worked example</h2>
@@ -340,7 +339,7 @@ err = db.QueryRow("SELECT email FROM customers WHERE id = $1", 1).Scan(&amp;emai
   <div class="wrap">
     <div class="foot-note">
       <a class="brand" href="../" aria-label="NusaDB home"><svg class="mark" viewBox="131 131 762 762" width="34" height="34" aria-hidden="true" focusable="false"><polygon class="mk-front" points="154,272 292,353 298,702 166,779"/><polygon class="mk-front" points="298,566 434,490 731,668 736,827"/><polygon class="mk-top" points="154,272 290,195 724,459 590,535"/><polygon class="mk-top" points="724,320 859,244 869,751 735,827"/></svg><span class="wordmark">NusaDB</span></a>
-      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0. Version 0.1.0-beta.22.</p>
+      <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0.</p>
       <p><a href="../">Home</a> · <a href="https://github.com/nusadb/nusadb">Source</a> · <a href="https://github.com/nusadb/nusadb/issues">Issues</a></p>
     </div>
   </div>

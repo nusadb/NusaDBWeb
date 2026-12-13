@@ -59,7 +59,7 @@ the first paint needs no third-party request. The home page preloads the text fa
 removes the layout shift its hero showed when the face arrived (CLS 0.072 without, 0 with, on the
 same throttled run); the docs pages measured faster without the preload and shift no more than 0.003. The hyphen alone is
 taken from a system face, because the one in Plus Jakarta Sans is long enough to read as a dash
-in `0.1.0-beta.22`.
+in `x86-64`.
 
 The logo is an isometric N in three blues next to the NusaDB wordmark. The originals are the
 owner's files; `img/` holds copies reduced to their shapes (no metadata, the wordmark's

@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>NusaDB · relational SQL database for one machine, written in Rust</title>
-<meta name="description" content="NusaDB is an open-source relational database written in Rust: a clustered B+tree on 8 KiB pages, a checksummed redo log, serializable snapshot isolation and its own wire protocol, in one server binary. Version 0.1.0-beta.22, Apache-2.0." />
+<meta name="description" content="NusaDB is an open-source relational database written in Rust: a clustered B+tree on 8 KiB pages, a checksummed redo log, serializable snapshot isolation and its own wire protocol, in one server binary. Apache-2.0." />
 <link rel="canonical" href="https://nusadb.com/" />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#07152e" media="(prefers-color-scheme: dark)" />
@@ -14,7 +14,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="NusaDB" />
 <meta property="og:title" content="NusaDB · relational SQL database for one machine, written in Rust" />
-<meta property="og:description" content="NusaDB is an open-source relational database written in Rust: a clustered B+tree on 8 KiB pages, a checksummed redo log, serializable snapshot isolation and its own wire protocol, in one server binary. Version 0.1.0-beta.22, Apache-2.0." />
+<meta property="og:description" content="NusaDB is an open-source relational database written in Rust: a clustered B+tree on 8 KiB pages, a checksummed redo log, serializable snapshot isolation and its own wire protocol, in one server binary. Apache-2.0." />
 <meta property="og:url" content="https://nusadb.com/" />
 <meta property="og:image" content="https://nusadb.com/img/og-nusadb.png" />
 <meta property="og:image:width" content="1200" />
@@ -22,13 +22,13 @@
 <meta property="og:image:alt" content="The NusaDB logo, the line Relational SQL on one machine, and a nusadb-cli session whose COMMIT is refused with a serialization conflict." />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="NusaDB · relational SQL database for one machine, written in Rust" />
-<meta name="twitter:description" content="NusaDB is an open-source relational database written in Rust: a clustered B+tree on 8 KiB pages, a checksummed redo log, serializable snapshot isolation and its own wire protocol, in one server binary. Version 0.1.0-beta.22, Apache-2.0." />
+<meta name="twitter:description" content="NusaDB is an open-source relational database written in Rust: a clustered B+tree on 8 KiB pages, a checksummed redo log, serializable snapshot isolation and its own wire protocol, in one server binary. Apache-2.0." />
 <meta name="twitter:image" content="https://nusadb.com/img/og-nusadb.png" />
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("nusadb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/style.css?v=20261213" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"NusaDB","url":"https://nusadb.com/","logo":"https://nusadb.com/img/apple-touch-icon.png","sameAs":["https://github.com/nusadb","https://hub.docker.com/r/nusadb/nusadb"]}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"NusaDB","url":"https://nusadb.com/","description":"An open-source relational database written in Rust, for a single machine.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Database","operatingSystem":"Linux, macOS, Windows","softwareVersion":"0.1.0-beta.22","license":"https://www.apache.org/licenses/LICENSE-2.0","downloadUrl":"https://hub.docker.com/r/nusadb/nusadb","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"NusaDB","url":"https://nusadb.com/","description":"An open-source relational database written in Rust, for a single machine.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Database","operatingSystem":"Linux, macOS, Windows","license":"https://www.apache.org/licenses/LICENSE-2.0","downloadUrl":"https://hub.docker.com/r/nusadb/nusadb","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,10 +61,10 @@
 <!-- ================================================================ hero -->
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-in">
-    <ul class="hero-rel" aria-label="Current release">
-      <li><a href="https://hub.docker.com/r/nusadb/nusadb/tags">0.1.0-beta.22</a></li>
-      <li>tagged 12 December 2026</li>
+    <ul class="hero-rel" aria-label="About NusaDB">
+      <li><a href="https://github.com/nusadb/nusadb">Open source</a></li>
       <li>Apache-2.0</li>
+      <li>Single node</li>
     </ul>
     <h1 id="hero-title">Relational SQL on one machine<span class="tp">,</span> from the wire protocol down to the 8&nbsp;KiB page<span class="tp">.</span></h1>
     <div class="hero-row">
@@ -87,11 +87,11 @@
     -v nusadb-data:/var/lib/nusadb \
     -e NUSADB_USER=app \
     -e NUSADB_PASSWORD=change-me \
-    nusadb/nusadb:0.1.0-beta.22</pre>
+    nusadb/nusadb</pre>
         </div>
       </div>
 
-      <!-- Two nusadb-cli sessions against one fresh nusadb/nusadb:0.1.0-beta.22
+      <!-- Two nusadb-cli sessions against one fresh nusadb/nusadb
            container, after CREATE TABLE oncall (doctor TEXT PRIMARY KEY,
            on_shift BOOLEAN NOT NULL) and INSERT INTO oncall VALUES ('ana', true),
            ('budi', true). Within a row, session 1 ran first. Only the connection
@@ -591,7 +591,7 @@ SELECT 1</span></pre></td>
       </div>
       <p class="lede">
         Single-machine measurements on a laptop, not a tuned benchmark. Each was taken on an
-        earlier 0.1.0 build named next to it, and none has been repeated on beta.22. They show
+        earlier 0.1.0 build named next to it, and none has been repeated on the current release. They show
         orders of magnitude, not a ceiling.
       </p>
     </div>
@@ -806,20 +806,20 @@ cmd.Parameters.Add(<span class="k">new</span> NusaParameter(<span class="s">"1"<
     <div class="install-grid">
         <section aria-labelledby="i1">
           <h3 id="i1">Container image</h3>
-          <p><code>nusadb/nusadb:0.1.0-beta.22</code> for linux/amd64 and linux/arm64, with the server and the shell. The data directory is <code>/var/lib/nusadb</code>.</p>
+          <p><code>nusadb/nusadb</code> for linux/amd64 and linux/arm64, with the server and the shell. The data directory is <code>/var/lib/nusadb</code>.</p>
           <div class="code"><div class="code-bar"><span>shell</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre>docker run -d --name nusadb \
   -p 5678:5678 \
   -v nusadb-data:/var/lib/nusadb \
   -e NUSADB_USER=app \
   -e NUSADB_PASSWORD=change-me \
-  nusadb/nusadb:0.1.0-beta.22
+  nusadb/nusadb
 
 docker exec -it nusadb nusadb-cli --user app</pre></div>
         </section>
         <section aria-labelledby="i2">
           <h3 id="i2">From source</h3>
-          <p>Rust 1.95 is pinned in the repository and rustup fetches it. The first build takes a few minutes. This is the way to run beta.22 outside a container.</p>
+          <p>Rust 1.95 is pinned in the repository and rustup fetches it. The first build takes a few minutes. This is the way to run it outside a container.</p>
           <div class="code"><div class="code-bar"><span>shell</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre>git clone https://github.com/nusadb/nusadb.git
 cd nusadb
@@ -831,7 +831,7 @@ cargo build --release
         </section>
         <section aria-labelledby="i3">
           <h3 id="i3">Release archives</h3>
-          <p>Prebuilt <code>nusadb-server</code> and <code>nusadb-cli</code> for Linux (x86-64, ARM64), macOS (Intel, Apple Silicon) and Windows (x86-64). The newest archives on GitHub are for 0.1.0-beta.14; the releases after it, up to 0.1.0-beta.22, are published as the container image and the source only.</p>
+          <p>Prebuilt <code>nusadb-server</code> and <code>nusadb-cli</code> for Linux (x86-64, ARM64), macOS (Intel, Apple Silicon) and Windows (x86-64). The newest archives on GitHub are for 0.1.0-beta.14; later releases are published as the container image and the source only.</p>
           <div class="code"><div class="code-bar"><span>shell</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="c"># TARGET: x86_64-unknown-linux-gnu,</span>
 <span class="c"># aarch64-apple-darwin, ...</span>
