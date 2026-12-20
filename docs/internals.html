@@ -523,7 +523,7 @@
             <tr><td><code>base/&lt;db&gt;/btree.wal.ckpt</code></td><td>The checkpoint image.</td></tr>
             <tr><td><code>base/&lt;db&gt;/btree.wal.pages/</code></td><td>Immutable page segments the image names.</td></tr>
             <tr><td><code>base/&lt;db&gt;/btree.wal.spill</code></td><td>Changed pages pushed out of a full cache. Scratch; recovery never reads it.</td></tr>
-            <tr><td><code>base/&lt;db&gt;/btree.wal.format</code></td><td>Data format and the release that last opened the database: format 2 plain, format 3 encrypted.</td></tr>
+            <tr><td><code>base/&lt;db&gt;/btree.wal.format</code></td><td>Data format and the release that last opened the database: format 2 plain, format 3 encrypted, and 4 (5 when encrypted) once index names repeat across schemas.</td></tr>
             <tr><td><code>base/&lt;db&gt;/btree.wal.key</code></td><td>The sealed data key, only for an encrypted database.</td></tr>
             <tr><td><code>base/&lt;db&gt;/btree.wal.lock</code></td><td>Held while the database is open.</td></tr>
             <tr><td><code>base/&lt;db&gt;/engine</code></td><td>Which storage engine wrote the directory (<code>btree</code>).</td></tr>
