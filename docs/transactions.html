@@ -141,7 +141,7 @@ def with_retry(conn, work, attempts=5):
 <span class="c">-- Query: COMMIT</span>
 <span class="o">CommandComplete COMMIT</span>
 <span class="o">ReadyForQuery I</span></pre></div>
-<p>Over the extended protocol, where the server skips the messages after an error up to <code>Sync</code>, an empty statement fails the block after all when that skip passes over anything but the <code>Describe</code>, <code>Execute</code> or <code>Close</code> of a statement or portal that holds nothing; <a href="clients.html#pipelines">pipelines</a> has the details.</p>
+<p>Over the extended protocol, where the server skips the messages after an error up to <code>Sync</code>, an empty statement can still fail the block, depending on the messages that skip passes over; <a href="clients.html#pipelines">pipelines</a> gives the exact rule.</p>
 <h2 id="isolation-levels-over-the-wire">Isolation levels over the wire</h2>
 <p>The default is <code>READ COMMITTED</code>. All four standard levels are supported end-to-end, requested any of these ways:</p>
 <div class="code"><div class="code-bar"><span>sql</span><button class="copy" type="button"><em>Copy</em></button></div>
