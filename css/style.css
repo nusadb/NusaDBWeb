@@ -583,14 +583,15 @@ html.js .dpanel[hidden] { display: none; }
 
 /* ---------- install ---------- */
 
-.install-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--heading); }
-.install-grid > section { padding: 22px 28px 4px 0; min-width: 0; display: flex; flex-direction: column; }
-.install-grid > section + section { border-left: 1px solid var(--line-3); padding-left: 28px; }
-.install-grid > section:last-child { padding-right: 0; }
+/* the columns are split by a gap with the rule drawn in its middle, so all
+   three have the same content width and their code blocks match */
+.install-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 57px; border-top: 2px solid var(--heading); }
+.install-grid > section { padding: 22px 0 4px; min-width: 0; display: flex; flex-direction: column; }
+.install-grid > section + section::before { content: ""; position: absolute; top: 0; bottom: 0; left: -29px; border-left: 1px solid var(--line-3); }
 .install-grid h3 { font-size: 19px; margin-bottom: 8px; color: var(--heading); }
 .install-grid p { font-size: 15px; color: var(--ink-2); }
-.install-grid .code { margin: auto 0 0; }
-.install-grid .code pre { font-size: 12.5px; }
+.install-grid .code { margin: auto 0 0; display: flex; flex-direction: column; }
+.install-grid .code pre { flex: 1 1 auto; font-size: 12.5px; }
 
 /* ---------- release log ---------- */
 
@@ -800,8 +801,10 @@ tbody tr:hover td { background: var(--raised); }
   .dpanel { grid-template-columns: minmax(0, 1fr); }
   .dmeta { padding-bottom: 8px; }
   .install-grid, .fit-cards { grid-template-columns: minmax(0, 1fr); }
-  .install-grid > section, .install-grid > section + section { padding: 20px 0 8px; border-left: 0; }
+  .install-grid { gap: 0; }
+  .install-grid > section { padding: 20px 0 8px; }
   .install-grid > section + section { border-top: 1px solid var(--line-3); }
+  .install-grid > section + section::before { display: none; }
   .foot-grid { grid-template-columns: 1fr 1fr; }
   .btn.mast-cta { display: none; }
 }
@@ -912,7 +915,7 @@ tbody tr:hover td { background: var(--raised); }
   @media (min-width: 901px) {
     .install-grid { grid-template-rows: auto auto auto auto; }
     .install-grid > section { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
-    .install-grid .code { margin: 14px 0 0; align-self: start; }
+    .install-grid .code { margin: 14px 0 0; align-self: stretch; }
     .install-grid > section > p:last-child { align-self: start; }
   }
 }
@@ -1030,7 +1033,6 @@ html.theme-x, html.theme-x *, html.theme-x *::before, html.theme-x *::after {
   background: var(--blue); transform: scaleX(0); transform-origin: left; transition: transform 420ms var(--ease-out);
 }
 .install-grid > section { position: relative; }
-.install-grid > section + section::after { left: 0; }
 .card:hover::after, .install-grid > section:hover::after { transform: scaleX(1); }
 .fitlist li { transition: color var(--t-fast) ease; }
 .fitlist li:hover { color: var(--ink); }
