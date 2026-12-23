@@ -318,12 +318,12 @@ html.js #themeBtn { display: inline-grid; }
 .quiet { background: var(--quiet); }
 .eyebrow { display: flex; align-items: center; gap: 10px; font: 500 13px/1.4 var(--mono); color: var(--eyebrow); margin: 0 0 16px; letter-spacing: 0; }
 .eyebrow::before { content: ""; width: 20px; height: 2px; background: var(--accent); flex: none; }
-.sec h2 { font-size: var(--fs-2xl); max-width: 22ch; margin-bottom: 18px; }
+.sec h2 { font-size: clamp(26px, 2.4vw, 32px); letter-spacing: -0.015em; max-width: 22ch; margin-bottom: 14px; }
 .sec .lede { font-size: var(--fs-md); line-height: 1.6; color: var(--ink-2); max-width: 58ch; margin-bottom: 0; }
 .sec p { max-width: var(--measure); }
 .sec-head { margin-bottom: 56px; }
-.sec-head.split { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 16px 64px; align-items: end; }
-.sec-head.split h2 { margin-bottom: 0; }
+.sec-head.split { display: block; }
+.sec-head.split h2 { margin-bottom: 14px; }
 .side { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px 72px; align-items: start; }
 .side > * { min-width: 0; }
 .side > header { position: sticky; top: calc(var(--head-h) + 32px); }
@@ -339,7 +339,7 @@ html.js #themeBtn { display: inline-grid; }
    on a hairline instead of a panel, so the first screen is type and output. */
 .hero { border-bottom: 1px solid var(--line); }
 .hero-in { padding-top: 72px; padding-bottom: 72px; }
-.hero h1 { font-size: clamp(38px, 3.9vw, 56px); line-height: 1.06; letter-spacing: -0.032em; max-width: 31ch; margin-bottom: 0; text-wrap: balance; }
+.hero h1 { font-size: clamp(34px, 3.4vw, 48px); line-height: 1.1; letter-spacing: -0.02em; max-width: 31ch; margin-bottom: 0; text-wrap: balance; }
 /* Plus Jakarta Sans gives , and . a wide left side bearing that reads as a space at display sizes. */
 .tp { margin-left: -0.1em; }
 .hero-row { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 40px 56px; align-items: start; margin-top: 44px; }
@@ -835,7 +835,7 @@ tbody tr:hover td { background: var(--raised); }
 @media (max-width: 640px) {
   :root { --gutter: 16px; --fs-base: 16px; --sec-pad: 80px; }
   .hero-in { padding-top: 40px; padding-bottom: 48px; }
-  .hero h1 { font-size: 36px; letter-spacing: -0.035em; }
+  .hero h1 { font-size: 31px; letter-spacing: -0.015em; }
   .hero .lede { font-size: 17px; }
   .hero-row { margin-top: 24px; gap: 48px; }
   /* the timeline becomes one column: each step, then each session in turn */
@@ -851,7 +851,7 @@ tbody tr:hover td { background: var(--raised); }
   .skew-t td[data-s]::before { content: attr(data-s); display: block; font: 500 12px/18px var(--mono); color: var(--code-dim); margin-bottom: 2px; }
   .skew-head { padding: 12px 14px; }
   .actions .btn { flex: 1 1 auto; justify-content: center; }
-  .sec h2 { font-size: 31px; }
+  .sec h2 { font-size: 26px; }
   .sec .lede { font-size: 17px; }
   .sec-head { margin-bottom: 36px; }
   .card { padding: 16px 0 0; }
@@ -1026,14 +1026,7 @@ html.theme-x, html.theme-x *, html.theme-x *::before, html.theme-x *::after {
 .toc.has-mark a.on { border-left-color: transparent; }
 .toc a { transition: color var(--t-fast) ease; }
 
-/* hairline accents on hover */
-.card { position: relative; }
-.card::after, .install-grid > section::after {
-  content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 2px;
-  background: var(--blue); transform: scaleX(0); transform-origin: left; transition: transform 420ms var(--ease-out);
-}
 .install-grid > section { position: relative; }
-.card:hover::after, .install-grid > section:hover::after { transform: scaleX(1); }
 .fitlist li { transition: color var(--t-fast) ease; }
 .fitlist li:hover { color: var(--ink); }
 .cards a { transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease, transform var(--t-ui) var(--ease-out); }

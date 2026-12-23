@@ -66,7 +66,7 @@
       <li>Apache-2.0</li>
       <li>Single node</li>
     </ul>
-    <h1 id="hero-title">Relational SQL on one machine<span class="tp">,</span> from the wire protocol down to the 8&nbsp;KiB page<span class="tp">.</span></h1>
+    <h1 id="hero-title">A relational SQL database server for a single machine</h1>
     <div class="hero-row">
       <div class="hero-copy">
         <p class="lede">
@@ -164,11 +164,10 @@ SELECT 1</span></pre></td>
 <section class="sec" id="fit" aria-labelledby="fit-title">
   <div class="wrap sec-in side">
     <header>
-      <span class="eyebrow">Fit</span>
-      <h2 id="fit-title">One server, one disk, one SQL database you can reason about</h2>
+      <h2 id="fit-title">Where it fits</h2>
       <p class="lede">
         For applications on a single host that want ordinary relational guarantees from it.
-        It is not a cluster, so the second list matters as much as the first.
+        It runs as one server, not a cluster; the second list covers what that leaves out.
       </p>
       <p style="margin-top:24px"><a class="more" href="docs/limits.html">Limits and capacity, in full</a></p>
     </header>
@@ -202,8 +201,7 @@ SELECT 1</span></pre></td>
   <div class="wrap sec-in">
     <div class="sec-head split">
       <div>
-        <span class="eyebrow">Write path</span>
-        <h2 id="wp-title">A commit is durable at the fsync. A checkpoint folds the log away.</h2>
+        <h2 id="wp-title">Write path</h2>
       </div>
       <p class="lede">
         Changed pages stay in the page cache and reach disk only through a checkpoint, which
@@ -336,8 +334,7 @@ SELECT 1</span></pre></td>
 <section class="sec" id="storage" aria-labelledby="storage-title">
   <div class="wrap sec-in">
     <div class="sec-head">
-      <span class="eyebrow">Storage</span>
-      <h2 id="storage-title">The row is in the leaf.</h2>
+      <h2 id="storage-title">Storage</h2>
       <p class="lede">
         Tables are clustered B-link trees keyed by a row id the engine assigns, so a lookup ends at
         the leaf that holds the row, with no second hop into a separate heap. A reader that arrives
@@ -389,8 +386,7 @@ SELECT 1</span></pre></td>
   <div class="wrap sec-in">
     <div class="sec-head split">
       <div>
-        <span class="eyebrow">Durability</span>
-        <h2 id="dur-title">Each log record carries its position, its length and a CRC over both.</h2>
+        <h2 id="dur-title">Log records</h2>
       </div>
       <p class="lede">
         The log is the durable copy of every change since the last checkpoint. Because the CRC32
@@ -495,8 +491,7 @@ SELECT 1</span></pre></td>
   <div class="wrap sec-in">
     <div class="stack">
       <div class="stack-lead">
-        <span class="eyebrow">Architecture</span>
-      <h2 id="layers-title">Seven layers, one dependency direction</h2>
+      <h2 id="layers-title">Architecture</h2>
       <p class="lede">
         The storage side never imports the SQL side. They meet at one Rust trait, so each half can
         be tested on its own. Storage code is also exercised against simulated disks that tear
@@ -547,8 +542,7 @@ SELECT 1</span></pre></td>
 <section class="sec" id="operating" aria-labelledby="ops-title">
   <div class="wrap sec-in side">
     <header>
-      <span class="eyebrow">Operating</span>
-      <h2 id="ops-title">Everything is a flag on <code>nusadb-server</code></h2>
+      <h2 id="ops-title">Server flags</h2>
       <p class="lede">
         There is no configuration file and no second daemon. These are the flags most deployments
         touch, with their defaults from <code>--help</code>. The full list of 44 is in
@@ -586,8 +580,7 @@ SELECT 1</span></pre></td>
   <div class="wrap sec-in">
     <div class="sec-head split">
       <div>
-        <span class="eyebrow">Measurements</span>
-        <h2 id="num-title">Numbers, with the machine and the build they came from</h2>
+        <h2 id="num-title">Measurements</h2>
       </div>
       <p class="lede">
         Single-machine measurements on a laptop, not a tuned benchmark. Each was taken on an
@@ -656,8 +649,7 @@ SELECT 1</span></pre></td>
   <div class="wrap sec-in">
     <div class="sec-head split">
       <div>
-        <span class="eyebrow">Drivers</span>
-        <h2 id="drv-title">Eight languages, no native dependencies</h2>
+        <h2 id="drv-title">Drivers</h2>
       </div>
       <p class="lede">
         Every driver speaks the protocol directly and binds parameters as <code>$1</code>,
@@ -799,8 +791,7 @@ cmd.Parameters.Add(<span class="k">new</span> NusaParameter(<span class="s">"1"<
 <section class="sec quiet" id="install" aria-labelledby="inst-title">
   <div class="wrap sec-in">
     <div class="sec-head">
-      <span class="eyebrow">Install</span>
-      <h2 id="inst-title">Three ways to get a server running</h2>
+      <h2 id="inst-title">Install</h2>
     </div>
     <div class="install-grid">
         <section aria-labelledby="i1">
@@ -848,8 +839,7 @@ cd nusadb-v0.1.0-beta.14-$TARGET
 <section class="sec" id="faq" aria-labelledby="faq-title">
   <div class="wrap sec-in side">
     <header>
-      <span class="eyebrow">FAQ</span>
-      <h2 id="faq-title">Questions people ask first</h2>
+      <h2 id="faq-title">Questions</h2>
     </header>
     <div class="faq">
       <details>
@@ -887,7 +877,7 @@ cd nusadb-v0.1.0-beta.14-$TARGET
 <section class="close" aria-labelledby="close-title">
   <div class="wrap">
     <div class="close-in">
-      <h2 id="close-title">Start a server, open the shell, and read the plan it prints.</h2>
+      <h2 id="close-title">Getting started</h2>
       <div class="actions">
         <a class="btn btn-primary" href="docs/getting-started.html">Get started</a>
         <a class="btn btn-line" href="docs/internals.html">How it works</a>
