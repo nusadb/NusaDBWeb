@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>NusaDB · relational SQL database for one machine, written in Rust</title>
+<title>NusaDB: a relational SQL database for one machine, written in Rust</title>
 <meta name="description" content="NusaDB is an open-source relational database written in Rust: a clustered B+tree on 8 KiB pages, a checksummed redo log, serializable snapshot isolation and its own wire protocol, in one server binary. Apache-2.0." />
 <link rel="canonical" href="https://nusadb.com/" />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="NusaDB" />
-<meta property="og:title" content="NusaDB · relational SQL database for one machine, written in Rust" />
+<meta property="og:title" content="NusaDB: a relational SQL database for one machine, written in Rust" />
 <meta property="og:description" content="NusaDB is an open-source relational database written in Rust: a clustered B+tree on 8 KiB pages, a checksummed redo log, serializable snapshot isolation and its own wire protocol, in one server binary. Apache-2.0." />
 <meta property="og:url" content="https://nusadb.com/" />
 <meta property="og:image" content="https://nusadb.com/img/og-nusadb.png" />
@@ -21,7 +21,7 @@
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="The NusaDB logo, the line Relational SQL on one machine, and a nusadb-cli session whose COMMIT is refused with a serialization conflict." />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="NusaDB · relational SQL database for one machine, written in Rust" />
+<meta name="twitter:title" content="NusaDB: a relational SQL database for one machine, written in Rust" />
 <meta name="twitter:description" content="NusaDB is an open-source relational database written in Rust: a clustered B+tree on 8 KiB pages, a checksummed redo log, serializable snapshot isolation and its own wire protocol, in one server binary. Apache-2.0." />
 <meta name="twitter:image" content="https://nusadb.com/img/og-nusadb.png" />
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("nusadb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
@@ -61,11 +61,6 @@
 <!-- ================================================================ hero -->
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-in">
-    <ul class="hero-rel" aria-label="About NusaDB">
-      <li><a href="https://github.com/nusadb/nusadb">Open source</a></li>
-      <li>Apache-2.0</li>
-      <li>Single node</li>
-    </ul>
     <h1 id="hero-title">A relational SQL database server for a single machine</h1>
     <div class="hero-row">
       <div class="hero-copy">
@@ -592,13 +587,13 @@ SELECT 1</span></pre></td>
         <table class="mtable">
           <thead><tr><th>Result</th><th>What was measured</th></tr></thead>
           <tbody>
-            <tr><td class="v">0.1 ms</td><td>Median and 95th-percentile primary-key lookup, 1,000 lookups on a 100,000-row table, Python driver over TCP loopback, one connection.<small>2026-09-26 · build 9793cb5</small></td></tr>
-            <tr><td class="v">2.7 ms</td><td><code>SELECT count(*)</code> over the same 100,000 rows, as a non-superuser role.<small>2026-09-26 · build 9793cb5</small></td></tr>
-            <tr><td class="v">713 ms</td><td><code>UPDATE … SET v = v + 1</code> on all 100,000 rows in one statement.<small>2026-09-26 · build 9793cb5</small></td></tr>
-            <tr><td class="v">0.25–0.28 ms</td><td>Range filter with <code>ORDER BY k LIMIT 20</code> on 500,000 rows after <code>ANALYZE</code>; the plan reads the index in order and stops at the limit. Best of five after a warm-up.<small>2026-09-27 · build c37b16f</small></td></tr>
-            <tr><td class="v">0.27–0.29 s</td><td>Server start to first query answered, 600,000 rows of 400 random bytes with a primary key, 296 MB checkpoint image.<small>2026-09-27 · build 259200c</small></td></tr>
-            <tr><td class="v">64 MB</td><td>Resident memory during a full scan of those 600,000 rows with the page cache bounded at 64 MB (engine probe, 140 ms). Opening the engine took 4 ms.<small>2026-09-27 · build 259200c</small></td></tr>
-            <tr><td class="v">33/33, 26/26</td><td>Driver checks passed by the published Python 0.1.2 and Rust 0.1.2 packages against a release server.<small>2026-10-14 · build 0437b3e</small></td></tr>
+            <tr><td class="v">0.1 ms</td><td>Median and 95th-percentile primary-key lookup, 1,000 lookups on a 100,000-row table, Python driver over TCP loopback, one connection.<small>2026-09-26, build 9793cb5</small></td></tr>
+            <tr><td class="v">2.7 ms</td><td><code>SELECT count(*)</code> over the same 100,000 rows, as a non-superuser role.<small>2026-09-26, build 9793cb5</small></td></tr>
+            <tr><td class="v">713 ms</td><td><code>UPDATE … SET v = v + 1</code> on all 100,000 rows in one statement.<small>2026-09-26, build 9793cb5</small></td></tr>
+            <tr><td class="v">0.25–0.28 ms</td><td>Range filter with <code>ORDER BY k LIMIT 20</code> on 500,000 rows after <code>ANALYZE</code>; the plan reads the index in order and stops at the limit. Best of five after a warm-up.<small>2026-09-27, build c37b16f</small></td></tr>
+            <tr><td class="v">0.27–0.29 s</td><td>Server start to first query answered, 600,000 rows of 400 random bytes with a primary key, 296 MB checkpoint image.<small>2026-09-27, build 259200c</small></td></tr>
+            <tr><td class="v">64 MB</td><td>Resident memory during a full scan of those 600,000 rows with the page cache bounded at 64 MB (engine probe, 140 ms). Opening the engine took 4 ms.<small>2026-09-27, build 259200c</small></td></tr>
+            <tr><td class="v">33/33, 26/26</td><td>Driver checks passed by the published Python 0.1.2 and Rust 0.1.2 packages against a release server.<small>2026-10-14, build 0437b3e</small></td></tr>
           </tbody>
         </table>
       <div>

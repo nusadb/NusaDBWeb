@@ -411,21 +411,11 @@
     replay();
   });
 
-  /* ---- home: blocks below the fold fade up once ------------------------ */
+  /* ---- home: the chart's bars grow once ------------------------------- */
 
-  // Columns in a row follow by 80 ms; the chart's bars grow once.
+  // Sections no longer fade in; the write path figure is the one animated
+  // drawing on the page.
   if (motion && document.querySelector(".hero")) afterPaint(function () {
-    var units = [], G = ".facts, .fit-cards, .install-grid";
-    document.querySelectorAll(".sec > .wrap > *").forEach(function (el) {
-      var gs = el.matches(G) ? [el] : el.querySelectorAll(G);
-      if (!gs.length) units.push(el);
-      gs.forEach(function (g) {
-        [].forEach.call(g.children, function (k, i) { k.style.transitionDelay = i * 80 + "ms"; units.push(k); });
-      });
-    });
-    units = units.filter(function (el) { return el.getBoundingClientRect().top > innerHeight * 0.92; });
-    units.forEach(function (el) { el.classList.add("rv-u"); });
-    onSight(units, function (el) { el.classList.add("in"); });
     var charts = document.querySelectorAll(".chart");
     charts.forEach(function (c) { c.classList.add("grow"); });
     onSight(charts, function (c) { c.classList.add("in"); }, { threshold: 0.4 });
