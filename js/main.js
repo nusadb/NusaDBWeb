@@ -1,7 +1,8 @@
 /* Shared behaviour for the NusaDB site: theme toggle, menus, copy buttons,
-   tabs, the on-page contents list, chart tooltips, and the write-path figure
-   on the home page. No framework and no build step. Every page reads fine
-   without this file; it only adds the controls that need a script. */
+   tabs, the on-page contents list and chart tooltips. The write-path figure
+   on the home page has its own script, js/write-path.js. No framework and no
+   build step. Every page reads fine without this file; it only adds the
+   controls that need a script. */
 
 (function () {
   "use strict";
@@ -259,102 +260,6 @@
       bar.addEventListener("blur", function () { tip.hidden = true; });
     });
   });
-
-  /* ---- Fig. 1: the write path ------------------------------------------ */
-
-  /* Steps: 0 empty log; 1-2 inserts dirty p2 and p6; 3 commit + fsync;
-     4 update dirties p9; 5 commit + fsync; 6 checkpoint writes the changed
-     pages to a new segment and the image now covers lsn 1205; 7 the log is
-     truncated. The markup holds the drawing at step 5, which is what a reader
-     without script, or with reduced motion and no interaction, sees. */
-  var fig = document.getElementById("logfig");
-  if (fig) {
-    var frames = fig.querySelectorAll(".lf-frame");
-    var pages = fig.querySelectorAll(".lf-page[data-dirty]");
-    var sync1 = document.getElementById("lfSync1");
-    var sync2 = document.getElementById("lfSync2");
-    var seg = document.getElementById("lfSeg");
-    var segBox = document.getElementById("lfSegBox");
-    var segTxt = document.getElementById("lfSegTxt");
-    var arrow = document.getElementById("lfCkptArrow");
-    var covers = document.getElementById("lfCovers");
-    var state = document.getElementById("lfState");
-    var playBtn = document.getElementById("lfPlay");
-    var stepBtn = document.getElementById("lfStep");
-    var LABELS = [
-      "btree.wal is empty; the image covers lsn 1200",
-      "txn 7 inserts a row: record appended, page p2 changed",
-      "txn 7 inserts another row: page p6 changed",
-      "txn 7 commits: <b>fsync</b>, COMMIT returns",
-      "txn 8 updates a row: page p9 changed",
-      "txn 8 commits: <b>fsync</b>, COMMIT returns",
-      "CHECKPOINT: p2, p6, p9 go to a new segment; image covers lsn 1205",
-      "image published, btree.wal truncated to 0 bytes"
-    ];
-    var step = 5;
-    var timer = null;
-
-    function render(n) {
-      step = n;
-      frames.forEach(function (f, i) {
-        var s = +f.getAttribute("data-step");
-        // On truncation the records leave oldest first.
-        f.style.transitionDelay = n === 7 ? i * 70 + "ms" : "";
-        f.classList.toggle("off", !(s <= n && n < 7));
-      });
-      pages.forEach(function (p) {
-        var touched = +p.getAttribute("data-dirty") <= n;
-        var cls = n === 6 ? "d-box-brand" : (touched && n < 6 ? "d-dirty" : "d-clean");
-        if (!touched) cls = "d-clean";
-        p.setAttribute("class", "lf-page " + cls);
-      });
-      sync1.classList.toggle("on", n >= 3 && n < 7);
-      sync2.classList.toggle("on", n >= 5 && n < 7);
-      var written = n >= 6;
-      segBox.setAttribute("stroke-dasharray", written ? "0" : "4 3");
-      segTxt.textContent = written ? "…1205….seg" : "next .seg";
-      seg.style.opacity = (n >= 5) ? "1" : "0.35";
-      arrow.style.opacity = (n === 6) ? "1" : (n >= 5 && n < 6 ? "0.5" : "0");
-      covers.textContent = written ? "covers lsn 1205" : "covers lsn 1200";
-      state.innerHTML = LABELS[n];
-    }
-
-    // How long each step stays: commits and the checkpoint hold longer.
-    var HOLD = [1300, 1000, 1000, 1500, 1000, 1500, 2200, 1700];
-    function tick() { render((step + 1) % LABELS.length); }
-    function loop() { timer = setTimeout(function () { tick(); loop(); }, HOLD[step]); }
-    function play() {
-      if (timer) return;
-      // While it plays by itself the caption is not read out at every step.
-      state.setAttribute("aria-live", "off");
-      loop();
-      playBtn.textContent = "Pause";
-    }
-    function halt() { clearTimeout(timer); timer = null; }
-    function pause() {
-      halt();
-      playBtn.textContent = "Play";
-    }
-    playBtn.addEventListener("click", function () { if (timer) pause(); else play(); });
-    stepBtn.addEventListener("click", function () { pause(); state.setAttribute("aria-live", "polite"); tick(); });
-
-    if (!motion) {
-      pause();
-      render(5);
-    } else {
-      // Empty log off screen; plays while on screen unless paused by hand.
-      render(0);
-      playBtn.textContent = "Play";
-      var wants = true;
-      playBtn.addEventListener("click", function () { wants = !!timer; });
-      stepBtn.addEventListener("click", function () { wants = false; });
-      new IntersectionObserver(function (entries) {
-        entries.forEach(function (en) {
-          if (en.isIntersecting) { if (wants) play(); } else if (timer) { halt(); playBtn.textContent = "Play"; }
-        });
-      }, { threshold: 0.35 }).observe(fig);
-    }
-  }
 
   /* ---- hero: the two sessions replay in time order ---------------------- */
 

@@ -455,21 +455,38 @@ html.js .code.cmd .copy:hover { color: var(--heading); border-color: var(--d-str
 
 /* ---------- Fig. 1, the write path ---------- */
 
+/* the home page figure (js/write-path.js). The drawing's colours live in
+   figures/write-path.svg and switch with data-theme and the OS preference,
+   the same way as the tokens at the top of this file. */
+.wpfig .fig-head { align-items: baseline; }
+.wp-readout { font: 500 13px/1.45 var(--mono); color: var(--heading); font-variant-ligatures: none; font-variant-numeric: tabular-nums; }
+.wpfig .fig-scroll { overflow: hidden; padding: 12px 12px 8px; }
+.wp-stage { position: relative; max-width: 1000px; margin: 0 auto; aspect-ratio: 600 / 372; touch-action: pan-y; border-radius: 6px; }
+.wp-stage:focus-visible { outline-offset: 4px; }
+.wp-stage svg, .wp-stage img { display: block; width: 100%; height: 100%; }
+.sec .wpfig .fig-scroll svg { min-width: 0; }
+.wp-bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; padding: 12px 18px 14px; border-top: 1px solid var(--line); }
+.wp-step { font: 650 14px/1.6 var(--sans); color: var(--heading); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.wp-caption { flex: 1 1 40ch; margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink-2); min-height: 3.2em; }
+@media (max-width: 640px) {
+  .wpfig .fig-head { padding: 10px 14px; }
+  .wpfig .fig-scroll { padding: 6px 4px 4px; }
+  .wp-stage { aspect-ratio: 1.15; }
+  .wp-bar { padding: 12px 14px 14px; }
+  .wp-caption { flex-basis: 100%; min-height: 4.8em; }
+}
+
+/* the static copy of the earlier drawing on the internals page */
 .logfig .fig-scroll svg { min-width: 760px; }
 .logfig .state { font: 500 13px/1.4 var(--sans); color: var(--ink-3); }
-.logfig .state b { color: var(--signal); font-weight: 650; }
-.logfig .ctl { display: none; }
-html.js .logfig .ctl { display: inline-flex; gap: 6px; align-items: center; }
+.lf-flash { opacity: 0; }
+.lf-flash.on { opacity: 1; }
+
 .ctl button {
   font: 500 13px/1 var(--sans); color: var(--ink-2); background: transparent;
   border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer;
 }
 .ctl button:hover { color: var(--heading); background: var(--raised); }
-.lf-frame { transition: opacity .35s ease; }
-.lf-page { transition: fill .3s ease, stroke .3s ease; }
-.lf-flash { opacity: 0; transition: opacity .25s ease; }
-.lf-flash.on { opacity: 1; }
-.lf-seg, #lfCkptArrow { transition: opacity .4s ease; }
 
 /* ---------- fit ---------- */
 
@@ -962,13 +979,6 @@ html.js .skew.rp .skew-t tbody, html.js .skew.rd .skew-t tbody { animation: none
   .skew.rp td.refused { border-left-color: #ffffff; }
   .skew.rp td.refused::after { left: -2px; }
 }
-
-/* Fig. 1: records slide in from the left as they are appended, and leave
-   the same way, one after another, when the log is truncated. */
-.lf-frame > * { transition: transform .4s var(--ease-out); }
-.lf-frame { transition: opacity .4s var(--ease-out); }
-.lf-frame.off { opacity: 0; }
-.lf-frame.off > * { transform: translateX(-14px); }
 
 /* chart: each pair of bars grows from its axis, the values follow */
 html.js .chart.grow .bar { transform: scaleX(0); transform-box: fill-box; transform-origin: left; }

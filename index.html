@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://nusadb.com/img/og-nusadb.png" />
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("nusadb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/style.css?v=20261224" />
+<link rel="stylesheet" href="css/style.css?v=20261226" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"NusaDB","url":"https://nusadb.com/","logo":"https://nusadb.com/img/apple-touch-icon.png","sameAs":["https://github.com/nusadb","https://hub.docker.com/r/nusadb/nusadb"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"NusaDB","url":"https://nusadb.com/","description":"An open-source relational database written in Rust, for a single machine.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Database","operatingSystem":"Linux, macOS, Windows","license":"https://www.apache.org/licenses/LICENSE-2.0","downloadUrl":"https://hub.docker.com/r/nusadb/nusadb","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
@@ -203,124 +203,26 @@ SELECT 1</span></pre></td>
         writes just those pages to a new immutable segment. Watch two transactions go through.
       </p>
     </div>
-    <!-- Fig. 1: the one animated drawing on the site. Without script or with
-         reduced motion, it stays in its pre-checkpoint state. -->
-    <figure class="fig logfig" id="logfig" aria-labelledby="fig1-cap">
+    <!-- Fig. 1: the one animated drawing on the site. figures/write-path.svg is
+         the still frame (txn 7 durable); js/write-path.js inlines it near the
+         viewport and plays the timeline. Without script the same file shows as
+         an image; with reduced motion the script holds the still frame. -->
+    <figure class="fig wpfig" id="wpfig" aria-labelledby="fig1-cap" data-alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt.">
       <div class="fig-frame">
         <div class="fig-head">
           <span><b>Fig. 1</b> &nbsp;Write path of one database directory</span>
-          <span class="state" id="lfState" aria-live="polite">2 transactions committed, checkpoint pending</span>
-          <span class="ctl"><button type="button" id="lfPlay">Pause</button><button type="button" id="lfStep">Step</button></span>
+          <span class="wp-readout" data-readout>txn 7, fsync done, COMMIT returned</span>
         </div>
         <div class="fig-scroll">
-<svg viewBox="0 0 1200 440" role="img" aria-label="Diagram: insert, update and commit records are appended to btree.wal; a commit returns after fsync; changed 8 KiB pages are marked in the page cache; a checkpoint writes only those pages to a new immutable segment, publishes a checkpoint image covering the last log position, and truncates the log.">
-  <defs>
-    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow"/></marker>
-    <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow-sig"/></marker>
-    <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow-brand"/></marker>
-  </defs>
-
-  <!-- lane labels -->
-  <text class="d-txt-b" x="24" y="62">btree.wal</text>
-  <text class="d-txt-3" x="24" y="80">redo log, append-only</text>
-  <text class="d-txt-b" x="24" y="196">page cache</text>
-  <text class="d-txt-3" x="24" y="214">8 KiB pages in memory</text>
-  <text class="d-txt-b" x="24" y="316">btree.wal.pages/</text>
-  <text class="d-txt-3" x="24" y="334">immutable segments</text>
-  <text class="d-txt-b" x="24" y="392">btree.wal.ckpt</text>
-  <text class="d-txt-3" x="24" y="410">checkpoint image</text>
-  <line class="d-line" x1="16" y1="140" x2="1184" y2="140" stroke-dasharray="2 4"/>
-  <line class="d-line" x1="16" y1="262" x2="1184" y2="262" stroke-dasharray="2 4"/>
-
-  <!-- the log tape -->
-  <rect class="d-box-2" x="200" y="40" width="980" height="52" stroke-dasharray="3 3"/>
-  <text class="d-txt-3" x="200" y="32">frame: lsn u64 · len u32 · crc32 · body</text>
-  <g id="lfFrames">
-    <g class="lf-frame" data-step="1" transform="translate(208 46)">
-      <rect class="d-box" width="150" height="40"/><line class="d-tick" x1="40" y1="0" x2="40" y2="40"/><line class="d-tick" x1="66" y1="0" x2="66" y2="40"/><line class="d-tick" x1="92" y1="0" x2="92" y2="40"/>
-      <text class="d-txt-3" x="6" y="25">lsn</text><text class="d-txt-3" x="45" y="25">len</text><text class="d-txt-3" x="70" y="25">crc</text><text class="d-txt" x="98" y="25">insert</text>
-      <text class="d-txt-2" x="0" y="58">lsn 1201 · txn 7</text>
-    </g>
-    <g class="lf-frame" data-step="2" transform="translate(366 46)">
-      <rect class="d-box" width="150" height="40"/><line class="d-tick" x1="40" y1="0" x2="40" y2="40"/><line class="d-tick" x1="66" y1="0" x2="66" y2="40"/><line class="d-tick" x1="92" y1="0" x2="92" y2="40"/>
-      <text class="d-txt-3" x="6" y="25">lsn</text><text class="d-txt-3" x="45" y="25">len</text><text class="d-txt-3" x="70" y="25">crc</text><text class="d-txt" x="98" y="25">insert</text>
-      <text class="d-txt-2" x="0" y="58">lsn 1202 · txn 7</text>
-    </g>
-    <g class="lf-frame" data-step="3" transform="translate(524 46)">
-      <rect class="d-box-sig" width="150" height="40"/><line class="d-tick" x1="40" y1="0" x2="40" y2="40"/><line class="d-tick" x1="66" y1="0" x2="66" y2="40"/><line class="d-tick" x1="92" y1="0" x2="92" y2="40"/>
-      <text class="d-txt-3" x="6" y="25">lsn</text><text class="d-txt-3" x="45" y="25">len</text><text class="d-txt-3" x="70" y="25">crc</text><text class="d-txt" x="96" y="25">commit</text>
-      <text class="d-txt-2" x="0" y="58">lsn 1203 · txn 7</text>
-    </g>
-    <g class="lf-frame" data-step="4" transform="translate(682 46)">
-      <rect class="d-box" width="150" height="40"/><line class="d-tick" x1="40" y1="0" x2="40" y2="40"/><line class="d-tick" x1="66" y1="0" x2="66" y2="40"/><line class="d-tick" x1="92" y1="0" x2="92" y2="40"/>
-      <text class="d-txt-3" x="6" y="25">lsn</text><text class="d-txt-3" x="45" y="25">len</text><text class="d-txt-3" x="70" y="25">crc</text><text class="d-txt" x="96" y="25">update</text>
-      <text class="d-txt-2" x="0" y="58">lsn 1204 · txn 8</text>
-    </g>
-    <g class="lf-frame" data-step="5" transform="translate(840 46)">
-      <rect class="d-box-sig" width="150" height="40"/><line class="d-tick" x1="40" y1="0" x2="40" y2="40"/><line class="d-tick" x1="66" y1="0" x2="66" y2="40"/><line class="d-tick" x1="92" y1="0" x2="92" y2="40"/>
-      <text class="d-txt-3" x="6" y="25">lsn</text><text class="d-txt-3" x="45" y="25">len</text><text class="d-txt-3" x="70" y="25">crc</text><text class="d-txt" x="96" y="25">commit</text>
-      <text class="d-txt-2" x="0" y="58">lsn 1205 · txn 8</text>
-    </g>
-  </g>
-  <!-- fsync markers: the durability point of each commit -->
-  <g class="lf-flash on" id="lfSync1">
-    <line class="d-line-sig" x1="676" y1="40" x2="676" y2="128"/>
-    <text class="d-txt-sig" x="684" y="126">fsync: txn 7 durable</text>
-  </g>
-  <g class="lf-flash on" id="lfSync2">
-    <line class="d-line-sig" x1="992" y1="40" x2="992" y2="128"/>
-    <text class="d-txt-sig" x="1000" y="126">fsync: txn 8</text>
-  </g>
-
-  <!-- the page cache: twelve 8 KiB pages; data-dirty lists the step that dirties each -->
-  <g id="lfPages">
-    <rect class="lf-page d-clean" x="200" y="172" width="40" height="40"/>
-    <rect class="lf-page d-clean" x="252" y="172" width="40" height="40"/>
-    <rect class="lf-page d-dirty" x="304" y="172" width="40" height="40" data-dirty="1"/>
-    <rect class="lf-page d-clean" x="356" y="172" width="40" height="40"/>
-    <rect class="lf-page d-clean" x="408" y="172" width="40" height="40"/>
-    <rect class="lf-page d-clean" x="460" y="172" width="40" height="40"/>
-    <rect class="lf-page d-dirty" x="512" y="172" width="40" height="40" data-dirty="2"/>
-    <rect class="lf-page d-clean" x="564" y="172" width="40" height="40"/>
-    <rect class="lf-page d-clean" x="616" y="172" width="40" height="40"/>
-    <rect class="lf-page d-dirty" x="668" y="172" width="40" height="40" data-dirty="4"/>
-    <rect class="lf-page d-clean" x="720" y="172" width="40" height="40"/>
-    <rect class="lf-page d-clean" x="772" y="172" width="40" height="40"/>
-  </g>
-  <text class="d-txt-3" x="200" y="232">p0</text><text class="d-txt-3" x="304" y="232">p2</text><text class="d-txt-3" x="512" y="232">p6</text><text class="d-txt-3" x="668" y="232">p9</text><text class="d-txt-3" x="772" y="232">p11</text>
-  <rect class="d-dirty" x="850" y="172" width="12" height="12"/><text class="d-txt-2" x="870" y="182">changed since last checkpoint</text>
-  <rect class="d-clean" x="850" y="194" width="12" height="12"/><text class="d-txt-2" x="870" y="204">clean: may be evicted (clock)</text>
-  <text class="d-txt-3" x="850" y="226">a full cache spills changed pages to</text>
-  <text class="d-txt-3" x="850" y="242">btree.wal.spill; recovery never reads it</text>
-
-  <!-- segments -->
-  <rect class="d-box-2" x="200" y="296" width="420" height="40"/>
-  <text class="d-txt" x="212" y="321">…620069-…-full.seg</text>
-  <text class="d-txt-3" x="470" y="321">every live page</text>
-  <rect class="d-box-2" x="632" y="296" width="72" height="40"/>
-  <text class="d-txt-3" x="642" y="321">….seg</text>
-  <g class="lf-seg" id="lfSeg">
-    <rect class="d-box-brand" id="lfSegBox" x="716" y="296" width="96" height="40" stroke-dasharray="4 3"/>
-    <text class="d-txt-brand" id="lfSegTxt" x="726" y="321">next .seg</text>
-  </g>
-  <path class="d-line-brand d-dash" id="lfCkptArrow" d="M688 214 C 700 260, 740 260, 762 292" marker-end="url(#ahb)"/>
-  <text class="d-txt-brand" x="850" y="306">CHECKPOINT writes changed pages only;</text>
-  <text class="d-txt-brand" x="850" y="322">past 32 segments, or dead pages over</text>
-  <text class="d-txt-brand" x="850" y="338">2 × live + 1024, it writes a -full one</text>
-
-  <!-- the image -->
-  <rect class="d-box" x="200" y="372" width="612" height="44"/>
-  <line class="d-tick" x1="262" y1="372" x2="262" y2="416"/><line class="d-tick" x1="392" y1="372" x2="392" y2="416"/><line class="d-tick" x1="604" y1="372" x2="604" y2="416"/>
-  <text class="d-txt-3" x="210" y="399">header</text>
-  <text class="d-txt-3" x="272" y="399">segment names</text>
-  <text class="d-txt-3" x="402" y="399">page → segment, slot, crc32</text>
-  <text class="d-txt-3" x="614" y="399">logical records</text>
-  <text class="d-txt" id="lfCovers" x="850" y="392">covers lsn 1200</text>
-  <text class="d-txt-3" x="850" y="410">restart replays the log after this lsn</text>
-</svg>
+          <div class="wp-stage" data-src="figures/write-path.svg?v=20261226"><noscript><img src="figures/write-path.svg?v=20261226" width="600" height="372" alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt." /></noscript></div>
+        </div>
+        <div class="wp-bar">
+          <span class="wp-step" data-step>Step 2 / 7</span>
+          <p class="wp-caption" data-caption>COMMIT adds a commit record, writes the buffered records to btree.wal in one write and calls fsync; COMMIT returns only when fsync is done.</p>
         </div>
       </div>
       <figcaption id="fig1-cap"><b>Fig. 1</b>Records are buffered and written with the commit, whose fsync is the durability point. Changed pages stay in the page cache; table pages reach disk only through a checkpoint, which copies them into a new segment, publishes an image naming every live page, and truncates the log to zero bytes. On restart the engine opens the image, loads pages as queries touch them, and replays only the log written after it.</figcaption>
+      <p class="sr" aria-live="polite" data-live></p>
     </figure>
   </div>
 </section>
@@ -501,20 +403,20 @@ SELECT 1</span></pre></td>
     <marker id="ah5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow-sig"/></marker>
   </defs>
   <g>
-    <rect class="d-box" x="80" y="24" width="340" height="62"/><text class="d-txt-b" x="96" y="50">Client</text><text class="d-txt-2" x="96" y="70">nusadb-cli · 8 drivers · C API</text>
-    <rect class="d-box" x="80" y="104" width="340" height="62"/><text class="d-txt-b" x="96" y="130">Protocol</text><text class="d-txt-2" x="96" y="150">nusadb-wire · TLS 1.3 · SCRAM</text>
-    <rect class="d-box" x="80" y="184" width="340" height="62"/><text class="d-txt-b" x="96" y="210">SQL engine</text><text class="d-txt-2" x="96" y="230">nusadb-sql · parse, plan, execute</text>
+    <rect class="d-box" x="80" y="24" width="340" height="62"/><text class="d-txt-b" x="96" y="50">Client</text><text class="d-txt-2" x="96" y="70">nusadb-cli, 8 drivers, C API</text>
+    <rect class="d-box" x="80" y="104" width="340" height="62"/><text class="d-txt-b" x="96" y="130">Protocol</text><text class="d-txt-2" x="96" y="150">nusadb-wire: TLS 1.3, SCRAM</text>
+    <rect class="d-box" x="80" y="184" width="340" height="62"/><text class="d-txt-b" x="96" y="210">SQL engine</text><text class="d-txt-2" x="96" y="230">nusadb-sql: parse, plan, execute</text>
     <rect class="d-box-brand" x="80" y="264" width="340" height="18"/><text class="d-txt-brand" x="96" y="277">StorageEngine trait (nusadb-core)</text>
-    <rect class="d-box" x="80" y="292" width="340" height="62"/><text class="d-txt-b" x="96" y="318">Transactions</text><text class="d-txt-2" x="96" y="338">nusadb-btree · MVCC, SSI</text>
-    <rect class="d-box" x="80" y="372" width="340" height="62"/><text class="d-txt-b" x="96" y="398">Storage</text><text class="d-txt-2" x="96" y="418">nusadb-btree · B-link tree, cache</text>
-    <rect class="d-box-sig" x="80" y="452" width="340" height="62"/><text class="d-txt-b" x="96" y="478">Log</text><text class="d-txt-2" x="96" y="498">nusadb-wal · CRC32, lz4, AEAD</text>
-    <rect class="d-box-2" x="80" y="532" width="340" height="52"/><text class="d-txt-b" x="96" y="554">Files</text><text class="d-txt-2" x="96" y="572">base/&lt;db&gt;/ · global/</text>
+    <rect class="d-box" x="80" y="292" width="340" height="62"/><text class="d-txt-b" x="96" y="318">Transactions</text><text class="d-txt-2" x="96" y="338">nusadb-btree: MVCC, SSI</text>
+    <rect class="d-box" x="80" y="372" width="340" height="62"/><text class="d-txt-b" x="96" y="398">Storage</text><text class="d-txt-2" x="96" y="418">nusadb-btree: B-link tree, cache</text>
+    <rect class="d-box-sig" x="80" y="452" width="340" height="62"/><text class="d-txt-b" x="96" y="478">Log</text><text class="d-txt-2" x="96" y="498">nusadb-wal: CRC32, lz4, AEAD</text>
+    <rect class="d-box-2" x="80" y="532" width="340" height="52"/><text class="d-txt-b" x="96" y="554">Files</text><text class="d-txt-2" x="96" y="572">base/&lt;db&gt;/ and global/</text>
   </g>
   <path class="d-line-brand" d="M48 40 L 48 396" marker-end="url(#ah5)"/>
   <text class="d-txt-brand" x="40" y="220" transform="rotate(-90 40 220)" text-anchor="middle">query</text>
   <path class="d-line-sig" d="M452 320 L 452 470" marker-end="url(#ah5s)"/>
   <path class="d-line-sig" d="M466 470 L 466 52" marker-end="url(#ah5s)"/>
-  <text class="d-txt-sig" x="486" y="300" transform="rotate(90 486 300)" text-anchor="middle">COMMIT · fsync · ok</text>
+  <text class="d-txt-sig" x="486" y="300" transform="rotate(90 486 300)" text-anchor="middle">COMMIT, fsync, ok</text>
 </svg>
           </div>
           <figcaption id="fig4-cap"><b>Fig. 4</b>Crate names as they appear in the source tree. Rows travel as opaque bytes across the trait; the SQL layer owns their encoding.</figcaption>
@@ -926,6 +828,7 @@ cd nusadb-v0.1.0-beta.14-$TARGET
   </div>
 </footer>
 
-<script src="js/main.js?v=20261224" defer></script>
+<script src="js/main.js?v=20261226" defer></script>
+<script src="js/write-path.js?v=20261226" defer></script>
 </body>
 </html>
