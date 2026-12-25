@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://nusadb.com/img/og-nusadb.png" />
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("nusadb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/style.css?v=20261227" />
+<link rel="stylesheet" href="css/style.css?v=20261233" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"NusaDB","url":"https://nusadb.com/","logo":"https://nusadb.com/img/apple-touch-icon.png","sameAs":["https://github.com/nusadb","https://hub.docker.com/r/nusadb/nusadb"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"NusaDB","url":"https://nusadb.com/","description":"An open-source relational database written in Rust, for a single machine.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Database","operatingSystem":"Linux, macOS, Windows","license":"https://www.apache.org/licenses/LICENSE-2.0","downloadUrl":"https://hub.docker.com/r/nusadb/nusadb","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
@@ -200,25 +200,24 @@ SELECT 1</span></pre></td>
         writes just those pages to a new immutable segment. Watch two transactions go through.
       </p>
     </header>
-    <!-- Fig. 1: the one animated drawing on the site. figures/write-path.svg is
+    <!-- The one animated drawing on the site. figures/write-path.svg is
          the still frame (txn 7 durable); js/write-path.js inlines it near the
          viewport and plays the timeline. Without script the same file shows as
          an image; with reduced motion the script holds the still frame. -->
-    <figure class="fig wpfig" id="wpfig" aria-labelledby="fig1-cap" data-alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt.">
-      <div class="fig-frame">
-        <div class="fig-head">
-          <span><b>Fig. 1</b> &nbsp;Write path of one database directory</span>
-          <span class="wp-readout" data-readout>txn 7, fsync done, COMMIT returned</span>
-        </div>
-        <div class="fig-scroll">
-          <div class="wp-stage" data-src="figures/write-path.svg?v=20261227"><noscript><img src="figures/write-path.svg?v=20261227" width="600" height="372" alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt." /></noscript></div>
-        </div>
-        <div class="wp-bar">
-          <span class="wp-step" data-step>Step 2 / 7</span>
-          <p class="wp-caption" data-caption>COMMIT adds a commit record, writes the buffered records to btree.wal in one write and calls fsync; COMMIT returns only when fsync is done.</p>
-        </div>
-      </div>
-      <figcaption id="fig1-cap">Records are buffered and written with the commit, whose fsync is the durability point. Changed pages stay in the page cache; table pages reach disk only through a checkpoint, which copies them into a new segment, publishes an image naming every live page, and truncates the log to zero bytes. On restart the engine opens the image, loads pages as queries touch them, and replays only the log written after it.</figcaption>
+    <figure class="wpfig" id="wpfig" aria-labelledby="fig1-cap" data-alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt.">
+      <div class="wp-stage" data-src="figures/write-path.svg?v=20261233"><noscript><img src="figures/write-path.svg?v=20261233" width="600" height="372" alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt." /></noscript></div>
+      <figcaption class="wp-side" id="fig1-cap">
+        <p class="wp-readout" data-readout>txn 7, fsync done, COMMIT returned</p>
+        <ol class="wp-steps" data-steps>
+          <li><span class="wp-n">1</span><div><b>Transaction 7 inserts two rows</b><p>Each change becomes a redo record in the append buffer, and the page it changed turns dirty in the page cache.</p></div></li>
+          <li class="on"><span class="wp-n">2</span><div><b>COMMIT writes and fsyncs the log</b><p>A commit record joins the buffered records, all of them reach btree.wal in one write, then fsync. COMMIT returns only when fsync is done.</p></div></li>
+          <li><span class="wp-n">3</span><div><b>Transaction 8 updates a row</b><p>One more record in the append buffer and one more dirty page.</p></div></li>
+          <li><span class="wp-n">4</span><div><b>Its COMMIT is made durable the same way</b><p>btree.wal now holds lsn 1201 to 1205.</p></div></li>
+          <li><span class="wp-n">5</span><div><b>A checkpoint copies the dirty pages</b><p>Only the dirty pages go into a new immutable segment in btree.wal.pages/; the older segments are never rewritten.</p></div></li>
+          <li><span class="wp-n">6</span><div><b>The new image is renamed into place</b><p>btree.wal.ckpt.tmp, an image that names every live page, is written and renamed to btree.wal.ckpt.</p></div></li>
+          <li><span class="wp-n">7</span><div><b>The log is truncated to 0 B</b><p>On restart the engine opens the image and replays only the log written after it.</p></div></li>
+        </ol>
+      </figcaption>
       <p class="sr" aria-live="polite" data-live></p>
     </figure>
   </div>
@@ -237,7 +236,7 @@ SELECT 1</span></pre></td>
     </header>
       <figure class="fig" aria-labelledby="fig2-cap">
         <div class="fig-frame">
-          <div class="fig-head"><span><b>Fig. 2</b> &nbsp;Leaf page, little-endian</span><span>byte offsets above the cells; widths not to scale</span></div>
+          <div class="fig-head"><span><b>Leaf page</b>, little-endian</span><span>byte offsets above the cells; widths not to scale</span></div>
           <div class="fig-scroll">
 <svg viewBox="0 0 1200 330" role="img" aria-label="Diagram of an 8,192-byte leaf page: kind at byte 0, right link at 1, high key at 9, entry count at 17, entries from byte 19. Each entry holds a row id, a length, a 24-byte version header of xmin, xmax and undo pointer, then the tuple bytes.">
   <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow"/></marker></defs>
@@ -288,7 +287,7 @@ SELECT 1</span></pre></td>
     </header>
       <figure class="fig" aria-labelledby="fig3-cap">
         <div class="fig-frame">
-          <div class="fig-head"><span><b>Fig. 3</b> &nbsp;Log frame</span><span>btree.wal</span></div>
+          <div class="fig-head"><span><b>Log frame</b></span><span>btree.wal</span></div>
           <div class="fig-scroll">
 <svg viewBox="0 0 1200 300" role="img" aria-label="Diagram of a log frame: lsn u64 at byte 0, len u32 at 8, crc32 at 12, body from 16. The CRC covers lsn, len and body. The body is a kind byte followed by the payload, stored as is up to 64 bytes and lz4-compressed above that. With encryption the body is a 12-byte nonce, AES-256-GCM-SIV ciphertext and a 16-byte tag, and the CRC is taken over the sealed bytes.">
   <text class="d-txt-3" x="40" y="36">0</text><text class="d-txt-3" x="280" y="36">8</text><text class="d-txt-3" x="420" y="36">12</text><text class="d-txt-3" x="560" y="36">16</text>
@@ -749,7 +748,7 @@ cd nusadb-v0.1.0-beta.14-$TARGET
   </div>
 </footer>
 
-<script src="js/main.js?v=20261227" defer></script>
-<script src="js/write-path.js?v=20261227" defer></script>
+<script src="js/main.js?v=20261233" defer></script>
+<script src="js/write-path.js?v=20261233" defer></script>
 </body>
 </html>

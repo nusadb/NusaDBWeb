@@ -303,6 +303,7 @@ const readout = fig.querySelector("[data-readout]");
 const stepEl = fig.querySelector("[data-step]");
 const captionEl = fig.querySelector("[data-caption]");
 const liveRegion = fig.querySelector("[data-live]");
+const stepItems = [...fig.querySelectorAll("[data-steps] li")];
 const playBtn = fig.querySelector("[data-play]");
 const nextBtn = fig.querySelector("[data-next]");
 const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -346,7 +347,8 @@ function hop(from, delta, f, top) {
 }
 
 // narrow screens: the view box follows the acting objects (exponential follow, tau 0.3 s)
-const FULL = [0, 0, GEO.WIDTH, GEO.HEIGHT];
+// wide screens: the drawing cropped to its own extent (it sits on the page, not in a card)
+const FULL = [8, 8, 584, 358];
 let view = FULL.slice();
 function follow(time, dt, jump) {
   const target = narrow.matches ? GEO.CROPS[focusAt(time)] : FULL;
@@ -438,8 +440,9 @@ function draw(time) {
   if (s.step !== lastStep) {
     lastStep = s.step;
     svg.dataset.act = STEPS[s.step].act.join(" ");
-    stepEl.textContent = `Step ${stepLabel(s.step)}`;
-    captionEl.textContent = STEPS[s.step].caption;
+    if (stepEl) stepEl.textContent = `Step ${stepLabel(s.step)}`;
+    if (captionEl) captionEl.textContent = STEPS[s.step].caption;
+    stepItems.forEach((li, n) => li.classList.toggle("on", n === s.step));
     if (fig.contains(document.activeElement)) liveRegion.textContent = stepWords(s.step);
   }
   return s.step;
