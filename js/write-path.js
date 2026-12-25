@@ -59,7 +59,7 @@ function translateAlong(projection, by) {
     return `translate(${fine(x)} ${fine(y)})`;
 }
 
-const GEO = {"P":{"origin":[327.69850458644777,215.1049100191449],"scale":1.444487960056526,"azimuth":58,"elevation":30},"WIDTH":600,"HEIGHT":372,"CROPS":{"session":[122.14,0,236,205.22],"cache":[313.41,51.31,236,205.22],"write":[128.83,37.28,236,205.22],"fsync":[89.81,97.37,236,205.22],"pages":[186.85,91.07,236,205.22],"copy":[241.07,67.64,236,205.22],"ckpt":[280.98,138.7,236,205.22],"wal":[89.81,72.2,236,205.22]},"PHONE_RATIO":1.15,"ST":5.2,"F":3.6986538031327023,"BUF_STRIP":[-86,-68,20],"WAL_STRIP":[-80,25,12.899999999999999],"TILES":[{"x":17.5,"z":20.4},{"x":-16.5,"z":13.4},{"x":34.5,"z":13.4}],"CHIP_FACE":-55.9,"NEW_TILES":[{"x":-17,"z":35.199999999999996},{"x":-3,"z":35.199999999999996},{"x":11,"z":35.199999999999996}],"SEG_FACE":40,"CK_H":10.4,"SWEEP_H":32,"HOP_COPY":62};
+const GEO = {"P":{"origin":[337.38091807756564,181.1907306428294],"scale":1.444487960056526,"azimuth":122,"elevation":30},"WIDTH":600,"HEIGHT":372,"CROPS":{"session":[15.63,42,236,205.22],"cache":[211.74,0,236,205.22],"write":[111.21,62.43,236,205.22],"fsync":[186.64,110.9,236,205.22],"pages":[254.63,53.29,236,205.22],"copy":[209.7,26.95,236,205.22],"ckpt":[352.63,40.88,236,205.22],"wal":[159.52,94.44,236,205.22]},"PHONE_RATIO":1.15,"ST":5.2,"F":3.6986538031327023,"BUF_STRIP":[-86,-68,20],"WAL_STRIP":[-80,25,12.899999999999999],"TILES":[{"x":17.5,"z":20.4},{"x":-16.5,"z":13.4},{"x":34.5,"z":13.4}],"CHIP_FACE":-55.9,"NEW_TILES":[{"x":-17,"z":35.199999999999996},{"x":-3,"z":35.199999999999996},{"x":11,"z":35.199999999999996}],"SEG_FACE":40,"CK_H":10.4,"SWEEP_H":32,"HOP_COPY":62,"EXTENT":[9,-4.93,582,356.77]};
 // The write path as one pure timeline (v3). Every pose the page draws and every word it prints comes
 // from stateAt(t) and the tables below. Inlined into the page with "export " stripped.
 
@@ -348,7 +348,7 @@ function hop(from, delta, f, top) {
 
 // narrow screens: the view box follows the acting objects (exponential follow, tau 0.3 s)
 // wide screens: the drawing cropped to its own extent (it sits on the page, not in a card)
-const FULL = [8, 8, 584, 358];
+const FULL = GEO.EXTENT;
 let view = FULL.slice();
 function follow(time, dt, jump) {
   const target = narrow.matches ? GEO.CROPS[focusAt(time)] : FULL;
