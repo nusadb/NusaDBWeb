@@ -30,12 +30,11 @@
   try {
     var saved = localStorage.getItem(KEY);
     if (saved === "light" || saved === "dark") root.setAttribute("data-theme", saved);
-  } catch (e) { /* storage blocked: follow the media query */ }
+  } catch (e) { /* storage blocked: stay light */ }
 
   function currentTheme() {
     var set = root.getAttribute("data-theme");
-    if (set) return set;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    return set === "dark" ? "dark" : "light";
   }
 
   var themeBtn = document.getElementById("themeBtn");
