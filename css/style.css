@@ -521,6 +521,34 @@ html.js .wp-steps li.on b { color: var(--heading); }
   .wp-stage { aspect-ratio: 1.15; }
 }
 
+/* a third figure is centered (js/log-records.js): the drawing across the
+   content, and under it the active step (readout, title, sentence) in
+   columns 1 to 5 beside the step list, two columns in 6 to 12. All seven
+   titles and sentences sit in one grid cell, so the block is as tall as
+   the tallest and the page never jumps; only the active one is visible. */
+.wpfig.center .wp-stage { grid-column: 1 / -1; aspect-ratio: 738 / 278; }
+.wpfig.center .wp-side { grid-column: 1 / -1; align-self: start; padding: 28px 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+.wpfig.center .wp-now { grid-column: 1 / span 5; min-width: 0; }
+.wpfig.center .wp-steps { grid-column: 6 / -1; min-width: 0; }
+.wpfig.center .wp-says { display: grid; margin-top: 14px; }
+.wpfig.center .wp-says > div { grid-area: 1 / 1; visibility: hidden; }
+.wpfig.center .wp-says > div.on { visibility: visible; }
+.wpfig.center .wp-says b { display: block; font-weight: 700; font-size: 19px; line-height: 1.35; color: var(--heading); }
+.wpfig.center .wp-says p { margin: 8px 0 0; font-size: 15px; line-height: 1.6; color: var(--ink-2); }
+html:not(.js) .wpfig.center .wp-says { display: none; }
+html.js .wpfig.center .wp-steps li p { display: none; }
+@media (min-width: 901px) {
+  html.js .wpfig.center .wp-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, auto); grid-auto-flow: column; column-gap: var(--gap); align-content: start; }
+  html.js .wpfig.center .wp-steps li:first-child, html.js .wpfig.center .wp-steps li:nth-child(5) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 900px) {
+  .wpfig.center .wp-side { display: block; padding-top: 20px; }
+  .wpfig.center .wp-steps { margin-top: 20px; }
+}
+@media (max-width: 640px) {
+  .wpfig.center .wp-stage { aspect-ratio: 1.15; }
+}
+
 /* the static copy of the earlier drawing on the internals page */
 .logfig .fig-scroll svg { min-width: 760px; }
 .logfig .state { font: 500 13px/1.4 var(--sans); color: var(--ink-3); }
