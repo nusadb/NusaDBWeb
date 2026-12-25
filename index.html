@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://nusadb.com/img/og-nusadb.png" />
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("nusadb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/style.css?v=20261226" />
+<link rel="stylesheet" href="css/style.css?v=20261227" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"NusaDB","url":"https://nusadb.com/","logo":"https://nusadb.com/img/apple-touch-icon.png","sameAs":["https://github.com/nusadb","https://hub.docker.com/r/nusadb/nusadb"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"NusaDB","url":"https://nusadb.com/","description":"An open-source relational database written in Rust, for a single machine.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Database","operatingSystem":"Linux, macOS, Windows","license":"https://www.apache.org/licenses/LICENSE-2.0","downloadUrl":"https://hub.docker.com/r/nusadb/nusadb","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
@@ -61,9 +61,9 @@
 <!-- ================================================================ hero -->
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap hero-in">
-    <h1 id="hero-title">A relational SQL database server for a single machine</h1>
     <div class="hero-row">
       <div class="hero-copy">
+        <h1 id="hero-title">A relational SQL database server for a single machine</h1>
         <p class="lede">
           One server binary, written in Rust. Rows live in the leaves of a clustered B+tree,
           <code>COMMIT</code> returns once a checksummed redo log is on disk, and drivers in eight
@@ -157,36 +157,35 @@ SELECT 1</span></pre></td>
 
 <!-- ================================================================ fit -->
 <section class="sec" id="fit" aria-labelledby="fit-title">
-  <div class="wrap sec-in side">
-    <header>
-      <h2 id="fit-title">Where it fits</h2>
+  <div class="wrap sec-in">
+    <header class="sec-head">
+      <div class="head-k">
+        <h2 id="fit-title">Where it fits</h2>
+        <p class="head-link"><a class="more" href="docs/limits.html">Limits and capacity, in full</a></p>
+      </div>
       <p class="lede">
-        For applications on a single host that want ordinary relational guarantees from it.
-        It runs as one server, not a cluster; the second list covers what that leaves out.
+        It runs as one <code>nusadb-server</code> process on one host, not a cluster. Each need
+        below is paired with the flag or behaviour that answers it; the second group is what one
+        server leaves out.
       </p>
-      <p style="margin-top:24px"><a class="more" href="docs/limits.html">Limits and capacity, in full</a></p>
     </header>
-    <div class="fit-cards">
-      <div class="card">
-        <p class="fit-h">Fits today</p>
-        <ul class="fitlist yes">
-            <li>An application database on one host, with <code>SERIALIZABLE</code> available per transaction when a race would be expensive.</li>
-            <li>Data larger than memory. Table and index pages are cached, evicted and spilled under <code>--max-resident-bytes</code>.</li>
-            <li>Reporting next to transactions: window functions, recursive CTEs, grouping sets, and sorts, joins and aggregates that spill to disk instead of failing.</li>
-            <li>Search without another service: full-text in the <code>simple</code>, <code>english</code> and <code>indonesian</code> configurations, and <code>VECTOR(n)</code> with an HNSW index.</li>
-            <li>Operators who want encryption at rest, scheduled backups and point-in-time restore from flags on the server binary.</li>
-        </ul>
-      </div>
-      <div class="card">
-        <p class="fit-h no">Does not fit yet</p>
-        <ul class="fitlist no">
-            <li>Failover without a person. There is no clustering. A read-only standby follows the primary and is promoted by restarting it without <code>--standby-from</code>.</li>
-            <li>A standby that must trail by seconds. Log segments reach the archive when the primary checkpoints, so the standby lags by that cadence.</li>
-            <li>Tools that speak another database's protocol. NusaDB has its own; use one of the eight drivers or <code>nusadb-cli</code>.</li>
-            <li>Vector indexes larger than RAM. HNSW graphs are held in memory whatever the page-cache bound.</li>
-            <li>Named time zones and locale collations. <code>SET TIME ZONE</code> takes UTC or a fixed offset, and text compares by bytes.</li>
-        </ul>
-      </div>
+    <div class="ref">
+      <h3 class="ref-grp">Fits today</h3>
+      <dl class="ref-rows">
+        <div class="ref-row"><dt>An application database on one host</dt><dd><code>READ COMMITTED</code> by default, and <code>SERIALIZABLE</code> per transaction when a race would be expensive.</dd></div>
+        <div class="ref-row"><dt>Data larger than memory</dt><dd>Table and index pages are cached, evicted and spilled under <code>--max-resident-bytes</code>.</dd></div>
+        <div class="ref-row"><dt>Reporting next to transactions</dt><dd>Window functions, recursive CTEs and grouping sets. Sorts, joins and aggregates spill to disk past <code>--work-mem</code> instead of failing.</dd></div>
+        <div class="ref-row"><dt>Search without another service</dt><dd>Full-text in the <code>simple</code>, <code>english</code> and <code>indonesian</code> configurations, and <code>VECTOR(n)</code> with an HNSW index.</dd></div>
+        <div class="ref-row"><dt>Encryption, backups and restore</dt><dd><code>--encryption-key-file</code>, <code>--backup-dir</code>, and <code>--wal-archive-dir</code> with <code>--restore-to-time</code>, all flags on the server binary.</dd></div>
+      </dl>
+      <h3 class="ref-grp">Does not fit yet</h3>
+      <dl class="ref-rows">
+        <div class="ref-row"><dt>Failover without a person</dt><dd>There is no clustering. A read-only standby follows the primary and is promoted by restarting it without <code>--standby-from</code>.</dd></div>
+        <div class="ref-row"><dt>A standby that trails by seconds</dt><dd>Log segments reach the archive when the primary checkpoints, so the standby lags by that cadence.</dd></div>
+        <div class="ref-row"><dt>Tools that speak another database's protocol</dt><dd>NusaDB has its own; use one of the eight drivers or <code>nusadb-cli</code>.</dd></div>
+        <div class="ref-row"><dt>Vector indexes larger than RAM</dt><dd>HNSW graphs are held in memory whatever the page-cache bound.</dd></div>
+        <div class="ref-row"><dt>Named time zones and locale collations</dt><dd><code>SET TIME ZONE</code> takes UTC or a fixed offset, and text compares by bytes.</dd></div>
+      </dl>
     </div>
   </div>
 </section>
@@ -194,15 +193,13 @@ SELECT 1</span></pre></td>
 <!-- ================================================================ write path -->
 <section class="sec" id="write-path" aria-labelledby="wp-title">
   <div class="wrap sec-in">
-    <div class="sec-head split">
-      <div>
-        <h2 id="wp-title">Write path</h2>
-      </div>
+    <header class="sec-head">
+      <div class="head-k"><h2 id="wp-title">Write path</h2></div>
       <p class="lede">
         Changed pages stay in the page cache and reach disk only through a checkpoint, which
         writes just those pages to a new immutable segment. Watch two transactions go through.
       </p>
-    </div>
+    </header>
     <!-- Fig. 1: the one animated drawing on the site. figures/write-path.svg is
          the still frame (txn 7 durable); js/write-path.js inlines it near the
          viewport and plays the timeline. Without script the same file shows as
@@ -214,14 +211,14 @@ SELECT 1</span></pre></td>
           <span class="wp-readout" data-readout>txn 7, fsync done, COMMIT returned</span>
         </div>
         <div class="fig-scroll">
-          <div class="wp-stage" data-src="figures/write-path.svg?v=20261226"><noscript><img src="figures/write-path.svg?v=20261226" width="600" height="372" alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt." /></noscript></div>
+          <div class="wp-stage" data-src="figures/write-path.svg?v=20261227"><noscript><img src="figures/write-path.svg?v=20261227" width="600" height="372" alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt." /></noscript></div>
         </div>
         <div class="wp-bar">
           <span class="wp-step" data-step>Step 2 / 7</span>
           <p class="wp-caption" data-caption>COMMIT adds a commit record, writes the buffered records to btree.wal in one write and calls fsync; COMMIT returns only when fsync is done.</p>
         </div>
       </div>
-      <figcaption id="fig1-cap"><b>Fig. 1</b>Records are buffered and written with the commit, whose fsync is the durability point. Changed pages stay in the page cache; table pages reach disk only through a checkpoint, which copies them into a new segment, publishes an image naming every live page, and truncates the log to zero bytes. On restart the engine opens the image, loads pages as queries touch them, and replays only the log written after it.</figcaption>
+      <figcaption id="fig1-cap">Records are buffered and written with the commit, whose fsync is the durability point. Changed pages stay in the page cache; table pages reach disk only through a checkpoint, which copies them into a new segment, publishes an image naming every live page, and truncates the log to zero bytes. On restart the engine opens the image, loads pages as queries touch them, and replays only the log written after it.</figcaption>
       <p class="sr" aria-live="polite" data-live></p>
     </figure>
   </div>
@@ -230,14 +227,14 @@ SELECT 1</span></pre></td>
 <!-- ================================================================ storage -->
 <section class="sec" id="storage" aria-labelledby="storage-title">
   <div class="wrap sec-in">
-    <div class="sec-head">
-      <h2 id="storage-title">Storage</h2>
+    <header class="sec-head">
+      <div class="head-k"><h2 id="storage-title">Storage</h2></div>
       <p class="lede">
         Tables are clustered B-link trees keyed by a row id the engine assigns, so a lookup ends at
         the leaf that holds the row, with no second hop into a separate heap. A reader that arrives
         during a split follows the right link instead of starting over.
       </p>
-    </div>
+    </header>
       <figure class="fig" aria-labelledby="fig2-cap">
         <div class="fig-frame">
           <div class="fig-head"><span><b>Fig. 2</b> &nbsp;Leaf page, little-endian</span><span>byte offsets above the cells; widths not to scale</span></div>
@@ -273,7 +270,7 @@ SELECT 1</span></pre></td>
 </svg>
           </div>
         </div>
-        <figcaption id="fig2-cap"><b>Fig. 2</b>A leaf entry is the newest version of one row. Its 24-byte header decides visibility. A row too large for a leaf keeps a stub whose first 24 bytes are that header, with the rest in a chain of overflow pages, so a visibility check never reads the chain. Interior pages hold fixed 16-byte separator and child pairs.</figcaption>
+        <figcaption id="fig2-cap">A leaf entry is the newest version of one row. Its 24-byte header decides visibility. A row too large for a leaf keeps a stub whose first 24 bytes are that header, with the rest in a chain of overflow pages, so a visibility check never reads the chain. Interior pages hold fixed 16-byte separator and child pairs.</figcaption>
       </figure>
   </div>
 </section>
@@ -281,16 +278,14 @@ SELECT 1</span></pre></td>
 <!-- ================================================================ durability -->
 <section class="sec" id="durability" aria-labelledby="dur-title">
   <div class="wrap sec-in">
-    <div class="sec-head split">
-      <div>
-        <h2 id="dur-title">Log records</h2>
-      </div>
+    <header class="sec-head">
+      <div class="head-k"><h2 id="dur-title">Log records</h2></div>
       <p class="lede">
         The log is the durable copy of every change since the last checkpoint. Because the CRC32
         covers the 16-byte header as well as the body, a zeroed sector or a corrupted length is
         caught, and a torn record at the end of the file ends the durable prefix cleanly.
       </p>
-    </div>
+    </header>
       <figure class="fig" aria-labelledby="fig3-cap">
         <div class="fig-frame">
           <div class="fig-head"><span><b>Fig. 3</b> &nbsp;Log frame</span><span>btree.wal</span></div>
@@ -316,7 +311,7 @@ SELECT 1</span></pre></td>
 </svg>
           </div>
         </div>
-        <figcaption id="fig3-cap"><b>Fig. 3</b>Compress, then encrypt, then checksum. With encryption on, a torn tail is still recognised without the key, and a frame whose CRC is intact but whose tag fails cannot come from a crash, so recovery refuses the log at that point instead of truncating it.</figcaption>
+        <figcaption id="fig3-cap">Compress, then encrypt, then checksum. With encryption on, a torn tail is still recognised without the key, and a frame whose CRC is intact but whose tag fails cannot come from a crash, so recovery refuses the log at that point instead of truncating it.</figcaption>
       </figure>
       <div class="facts">
         <div><b>64 MiB</b><span>log size at which the background worker checkpoints a database (<code>--checkpoint-threshold-bytes</code>)</span></div>
@@ -325,19 +320,17 @@ SELECT 1</span></pre></td>
         <div><b>2 passes</b><span>at recovery: collect the committed transactions, then re-apply only their operations, in log order</span></div>
       </div>
 
-    <div class="side side-code kill">
-      <div>
+    <div class="kill">
+      <div class="kill-k">
         <h3 class="sub-h">What <code>kill -9</code> leaves behind</h3>
         <p>This session ran on the same server as the examples above. A checkpoint folds a
         40&nbsp;MB log into one full segment and truncates the log. An update of 100 rows adds a
         32&nbsp;KiB incremental segment at the next checkpoint. A row committed after the last checkpoint
         exists only in a 224-byte log when the server is killed with <code>SIGKILL</code>, and it is
-        there after the restart.
-      </p>
-    
-              <p class="dim" style="font-size:14.5px">Listings trimmed to size and name, and the shell's <code>--host</code> flag left out. Id 8 went to a transaction that never committed; identity values are not handed back on rollback. Other ways to keep a copy: <a href="docs/configuration.html#backup">scheduled hard-link backups</a>, a <a href="docs/configuration.html#checkpoints-backup-and-restore">log archive with point-in-time restore</a>, and a read-only standby that follows the archive.</p>
+        there after the restart.</p>
+        <p class="kill-note">Listings trimmed to size and name, and the shell's <code>--host</code> flag left out. Id 8 went to a transaction that never committed; identity values are not handed back on rollback. Other ways to keep a copy: <a href="docs/configuration.html#backup">scheduled hard-link backups</a>, a <a href="docs/configuration.html#checkpoints-backup-and-restore">log archive with point-in-time restore</a>, and a read-only standby that follows the archive.</p>
       </div>
-      <div>
+      <div class="kill-t">
       <div class="code">
         <div class="code-bar"><span>shell, data directory of database nusadb</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="p">$ </span>cd data &amp;&amp; ls -l base/nusadb
@@ -386,142 +379,121 @@ SELECT 1</span></pre></td>
 <!-- ================================================================ layers -->
 <section class="sec" id="layers" aria-labelledby="layers-title">
   <div class="wrap sec-in">
-    <div class="stack">
-      <div class="stack-lead">
-      <h2 id="layers-title">Architecture</h2>
+    <header class="sec-head">
+      <div class="head-k"><h2 id="layers-title">Architecture</h2></div>
       <p class="lede">
         The storage side never imports the SQL side. They meet at one Rust trait, so each half can
         be tested on its own. Storage code is also exercised against simulated disks that tear
         writes, fail <code>fsync</code> and lose power, replayable from a single seed.
       </p>
-        <figure class="fig fig-narrow" aria-labelledby="fig4-cap">
-          <div class="fig-frame">
-            <div class="fig-head"><span><b>Fig. 4</b> &nbsp;Crates by layer</span></div>
-<svg viewBox="0 0 520 600" role="img" aria-label="Seven stacked layers from client to files, each with its crate: nusadb-cli and drivers, nusadb-wire, nusadb-sql, transactions and storage in nusadb-btree, the log codec in nusadb-wal, and the data directory files. A query travels down to the storage engine; a commit travels on to the log and returns after fsync.">
-  <defs>
-    <marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow-brand"/></marker>
-    <marker id="ah5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow-sig"/></marker>
-  </defs>
-  <g>
-    <rect class="d-box" x="80" y="24" width="340" height="62"/><text class="d-txt-b" x="96" y="50">Client</text><text class="d-txt-2" x="96" y="70">nusadb-cli, 8 drivers, C API</text>
-    <rect class="d-box" x="80" y="104" width="340" height="62"/><text class="d-txt-b" x="96" y="130">Protocol</text><text class="d-txt-2" x="96" y="150">nusadb-wire: TLS 1.3, SCRAM</text>
-    <rect class="d-box" x="80" y="184" width="340" height="62"/><text class="d-txt-b" x="96" y="210">SQL engine</text><text class="d-txt-2" x="96" y="230">nusadb-sql: parse, plan, execute</text>
-    <rect class="d-box-brand" x="80" y="264" width="340" height="18"/><text class="d-txt-brand" x="96" y="277">StorageEngine trait (nusadb-core)</text>
-    <rect class="d-box" x="80" y="292" width="340" height="62"/><text class="d-txt-b" x="96" y="318">Transactions</text><text class="d-txt-2" x="96" y="338">nusadb-btree: MVCC, SSI</text>
-    <rect class="d-box" x="80" y="372" width="340" height="62"/><text class="d-txt-b" x="96" y="398">Storage</text><text class="d-txt-2" x="96" y="418">nusadb-btree: B-link tree, cache</text>
-    <rect class="d-box-sig" x="80" y="452" width="340" height="62"/><text class="d-txt-b" x="96" y="478">Log</text><text class="d-txt-2" x="96" y="498">nusadb-wal: CRC32, lz4, AEAD</text>
-    <rect class="d-box-2" x="80" y="532" width="340" height="52"/><text class="d-txt-b" x="96" y="554">Files</text><text class="d-txt-2" x="96" y="572">base/&lt;db&gt;/ and global/</text>
-  </g>
-  <path class="d-line-brand" d="M48 40 L 48 396" marker-end="url(#ah5)"/>
-  <text class="d-txt-brand" x="40" y="220" transform="rotate(-90 40 220)" text-anchor="middle">query</text>
-  <path class="d-line-sig" d="M452 320 L 452 470" marker-end="url(#ah5s)"/>
-  <path class="d-line-sig" d="M466 470 L 466 52" marker-end="url(#ah5s)"/>
-  <text class="d-txt-sig" x="486" y="300" transform="rotate(90 486 300)" text-anchor="middle">COMMIT, fsync, ok</text>
-</svg>
-          </div>
-          <figcaption id="fig4-cap"><b>Fig. 4</b>Crate names as they appear in the source tree. Rows travel as opaque bytes across the trait; the SQL layer owns their encoding.</figcaption>
-        </figure>
-      </div>
-        <ol class="layers">
-          <li><div><h3>Client</h3><p><code>nusadb-cli</code> with aligned, expanded, CSV and JSON output, drivers for Rust, Java, Node.js, Python, Go, Ruby, PHP and .NET, and a C API.</p></div></li>
-          <li><div><h3>Protocol</h3><p>Length-prefixed frames on one port. TLS 1.3 through rustls, mutual TLS with <code>--tls-client-ca</code>, SCRAM-SHA-256, extended query with named statements and portals, <code>COPY</code> in text and binary, notices.</p></div></li>
-          <li><div><h3>SQL engine</h3><p>Parser, analyzer, a cost-based planner that reads histograms and most-common values, and a vectorized executor working on 1,024-row batches with AVX2 kernels and a portable fallback.</p></div></li>
-          <li><div><h3>Transactions</h3><p>Snapshots from version stamps, no-wait row locks, serializable snapshot isolation tracked per row, savepoints, two-phase commit, deferrable constraints.</p></div></li>
-          <li><div><h3>Storage</h3><p>Clustered B-link tables, B+tree indexes in pages too, a page cache with clock eviction and spill, HNSW graphs for vectors, and a background purge of dead versions.</p></div></li>
-          <li><div><h3>Log</h3><p>Redo records with CRC32 and lz4, optionally sealed, a commit that returns after fsync, incremental checkpoints over immutable segments, and an optional archive for point-in-time restore.</p></div></li>
-          <li><div><h3>Files</h3><p>One directory per database under <code>base/</code>, a cluster catalog under <code>global/</code>, and a lock file that keeps a second server off the same directory.</p></div></li>
-        </ol>
-    </div>
+    </header>
+    <!-- One stack: the box column is the drawing of crates by layer, the text
+         column holds the details of each layer. The lines down the left and
+         right of the boxes are the query and commit paths; see the legend. -->
+    <ol class="arch">
+      <li class="arch-row q-start cu-end"><div class="arch-k"><div class="arch-box"><span class="arch-n">L1</span><b>Client</b><code>nusadb-cli</code></div></div><p>The shell with aligned, expanded, CSV and JSON output; drivers for Rust, Java, Node.js, Python, Go, Ruby, PHP and .NET; and a C API.</p></li>
+      <li class="arch-row q cu"><div class="arch-k"><div class="arch-box"><span class="arch-n">L2</span><b>Protocol</b><code>nusadb-wire</code></div><span class="arch-lbl lbl-c" aria-hidden="true">COMMIT, fsync, ok</span></div><p>Length-prefixed frames on one port. TLS 1.3 through rustls, mutual TLS with <code>--tls-client-ca</code>, SCRAM-SHA-256, extended query with named statements and portals, <code>COPY</code> in text and binary, notices.</p></li>
+      <li class="arch-row q cu"><div class="arch-k"><div class="arch-box"><span class="arch-n">L3</span><b>SQL engine</b><code>nusadb-sql</code></div><span class="arch-lbl lbl-q" aria-hidden="true">query</span></div><p>Parser, analyzer, a cost-based planner that reads histograms and most-common values, and a vectorized executor working on 1,024-row batches with AVX2 kernels and a portable fallback.</p></li>
+      <li class="arch-row arch-trait q cu"><div class="arch-k"><div class="arch-box"><b>StorageEngine trait</b><code>nusadb-core</code></div></div><p>Rows travel as opaque bytes across the trait; the SQL layer owns their encoding.</p></li>
+      <li class="arch-row q cu cd-start"><div class="arch-k"><div class="arch-box"><span class="arch-n">L4</span><b>Transactions</b><code>nusadb-btree</code></div></div><p>Snapshots from version stamps, no-wait row locks, serializable snapshot isolation tracked per row, savepoints, two-phase commit, deferrable constraints.</p></li>
+      <li class="arch-row q-end cu cd"><div class="arch-k"><div class="arch-box"><span class="arch-n">L5</span><b>Storage</b><code>nusadb-btree</code></div></div><p>Clustered B-link tables, B+tree indexes in pages too, a page cache with clock eviction and spill, HNSW graphs for vectors, and a background purge of dead versions.</p></li>
+      <li class="arch-row arch-log cu-start cd-end"><div class="arch-k"><div class="arch-box"><span class="arch-n">L6</span><b>Log</b><code>nusadb-wal</code></div></div><p>Redo records with CRC32 and lz4, optionally sealed, a commit that returns after fsync, incremental checkpoints over immutable segments, and an optional archive for point-in-time restore.</p></li>
+      <li class="arch-row arch-files"><div class="arch-k"><div class="arch-box"><span class="arch-n">L7</span><b>Files</b><code>--data-dir</code></div></div><p>One directory per database under <code>base/</code>, a cluster catalog under <code>global/</code>, and a lock file that keeps a second server off the same directory.</p></li>
+    </ol>
+    <p class="arch-legend">Left line: a query travels down to the storage engine. Right lines: a <code>COMMIT</code> travels on to the log and returns after <code>fsync</code>. Crate names as they appear in the source tree.</p>
   </div>
 </section>
 
 <!-- ================================================================ operating -->
 <section class="sec" id="operating" aria-labelledby="ops-title">
-  <div class="wrap sec-in side">
-    <header>
-      <h2 id="ops-title">Server flags</h2>
+  <div class="wrap sec-in">
+    <header class="sec-head">
+      <div class="head-k"><h2 id="ops-title">Server flags</h2></div>
       <p class="lede">
         There is no configuration file and no second daemon. These are the flags most deployments
         touch, with their defaults from <code>--help</code>. The full list of 44 is in
         <a href="docs/configuration.html#server-flags">configuration</a>.
       </p>
     </header>
-    <div class="table-plain">
-      <table class="flagtable">
-        <thead><tr><th>Flag</th><th>Default</th><th>What it does</th></tr></thead>
-        <tbody>
-          <tr class="grp"><td colspan="3">Memory</td></tr>
-          <tr><td>--mem-budget</td><td class="def">0 (detect)</td><td>Total budget; on Linux, the smaller of host RAM and the cgroup limit. Work memory, the page-cache bound and spill to <code>&lt;data-dir&gt;/tmp</code> follow from it.</td></tr>
-          <tr><td>--max-resident-bytes</td><td class="def">derived</td><td>Page-cache bound per database. Clean pages are evicted, changed pages spill.</td></tr>
-          <tr><td>--work-mem</td><td class="def">derived</td><td>Per-stage budget for sorts, hash joins, aggregates and windows before they spill.</td></tr>
-          <tr class="grp"><td colspan="3">Security</td></tr>
-          <tr><td>--auth-user USER:PW</td><td class="def">none</td><td>Turns on SCRAM-SHA-256 for every connection. Without it the server trusts all clients and logs a warning.</td></tr>
-          <tr><td>--tls-cert, --tls-key</td><td class="def">none</td><td>TLS 1.3 on the same port. Add <code>--tls-client-ca</code> to require client certificates.</td></tr>
-          <tr><td>--encryption-key-file</td><td class="def">none</td><td>Seals the log, checkpoint image, segments, spill files, archive and backups with AES-256-GCM-SIV under a per-database data key.</td></tr>
-          <tr class="grp"><td colspan="3">Copies</td></tr>
-          <tr><td>--backup-dir</td><td class="def">none</td><td>Hard-link backups every <code>--backup-interval</code> (86400 s), keeping <code>--backup-keep</code> (7).</td></tr>
-          <tr><td>--wal-archive-dir</td><td class="def">none</td><td>Archives each checkpoint's log segment and image, for <code>--restore-to-time</code> or <code>--restore-to-lsn</code>.</td></tr>
-          <tr><td>--standby-from</td><td class="def">none</td><td>Runs a read-only standby that follows a primary's archive.</td></tr>
-          <tr class="grp"><td colspan="3">Connections</td></tr>
-          <tr><td>--max-connections</td><td class="def">25</td><td>Extra connections queue; <code>--reject-excess-connections</code> refuses them with <code>53300</code> instead.</td></tr>
-          <tr><td>--statement-timeout</td><td class="def">0 (off)</td><td>Cancels a statement after this many seconds with <code>57014</code>.</td></tr>
-          <tr><td>--metrics-listen</td><td class="def">none</td><td>Serves metrics in Prometheus text format on a separate address.</td></tr>
-        </tbody>
-      </table>
-    </div>
+    <table class="flagtable">
+      <colgroup><col class="ck" /><col /></colgroup>
+      <thead><tr><th scope="col">Flag and default</th><th scope="col">What it does</th></tr></thead>
+      <tbody>
+          <tr class="grp"><th colspan="2" scope="rowgroup">Memory</th></tr>
+          <tr><td><code class="fl">--mem-budget</code><span class="def">0 (detect)</span></td><td>Total budget; on Linux, the smaller of host RAM and the cgroup limit. Work memory, the page-cache bound and spill to <code>&lt;data-dir&gt;/tmp</code> follow from it.</td></tr>
+          <tr><td><code class="fl">--max-resident-bytes</code><span class="def">derived</span></td><td>Page-cache bound per database. Clean pages are evicted, changed pages spill.</td></tr>
+          <tr><td><code class="fl">--work-mem</code><span class="def">derived</span></td><td>Per-stage budget for sorts, hash joins, aggregates and windows before they spill.</td></tr>
+          <tr class="grp"><th colspan="2" scope="rowgroup">Security</th></tr>
+          <tr><td><code class="fl">--auth-user USER:PW</code><span class="def">none</span></td><td>Turns on SCRAM-SHA-256 for every connection. Without it the server trusts all clients and logs a warning.</td></tr>
+          <tr><td><code class="fl">--tls-cert, --tls-key</code><span class="def">none</span></td><td>TLS 1.3 on the same port. Add <code>--tls-client-ca</code> to require client certificates.</td></tr>
+          <tr><td><code class="fl">--encryption-key-file</code><span class="def">none</span></td><td>Seals the log, checkpoint image, segments, spill files, archive and backups with AES-256-GCM-SIV under a per-database data key.</td></tr>
+          <tr class="grp"><th colspan="2" scope="rowgroup">Copies</th></tr>
+          <tr><td><code class="fl">--backup-dir</code><span class="def">none</span></td><td>Hard-link backups every <code>--backup-interval</code> (86400 s), keeping <code>--backup-keep</code> (7).</td></tr>
+          <tr><td><code class="fl">--wal-archive-dir</code><span class="def">none</span></td><td>Archives each checkpoint's log segment and image, for <code>--restore-to-time</code> or <code>--restore-to-lsn</code>.</td></tr>
+          <tr><td><code class="fl">--standby-from</code><span class="def">none</span></td><td>Runs a read-only standby that follows a primary's archive.</td></tr>
+          <tr class="grp"><th colspan="2" scope="rowgroup">Connections</th></tr>
+          <tr><td><code class="fl">--max-connections</code><span class="def">25</span></td><td>Extra connections queue; <code>--reject-excess-connections</code> refuses them with <code>53300</code> instead.</td></tr>
+          <tr><td><code class="fl">--statement-timeout</code><span class="def">0 (off)</span></td><td>Cancels a statement after this many seconds with <code>57014</code>.</td></tr>
+          <tr><td><code class="fl">--metrics-listen</code><span class="def">none</span></td><td>Serves metrics in Prometheus text format on a separate address.</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
 <!-- ================================================================ numbers -->
 <section class="sec" id="numbers" aria-labelledby="num-title">
   <div class="wrap sec-in">
-    <div class="sec-head split">
-      <div>
-        <h2 id="num-title">Measurements</h2>
+    <header class="sec-head">
+      <div class="head-k"><h2 id="num-title">Measurements</h2></div>
+      <div class="head-t">
+        <p class="lede">
+          Single-machine measurements on a laptop, not a tuned benchmark. Each was taken on an
+          earlier 0.1.0 build named next to it, and none has been repeated on the current release. They show
+          orders of magnitude, not a ceiling.
+        </p>
+        <p class="head-note">Measured on an Apple Silicon MacBook Pro with a local disk, release builds, outside a container. Times taken over the wire include the round trip through the Python driver on loopback.</p>
       </div>
-      <p class="lede">
-        Single-machine measurements on a laptop, not a tuned benchmark. Each was taken on an
-        earlier 0.1.0 build named next to it, and none has been repeated on the current release. They show
-        orders of magnitude, not a ceiling.
-      </p>
-    </div>
-    <div class="numbers">
-        <table class="mtable">
-          <thead><tr><th>Result</th><th>What was measured</th></tr></thead>
-          <tbody>
-            <tr><td class="v">0.1 ms</td><td>Median and 95th-percentile primary-key lookup, 1,000 lookups on a 100,000-row table, Python driver over TCP loopback, one connection.<small>2026-09-26, build 9793cb5</small></td></tr>
-            <tr><td class="v">2.7 ms</td><td><code>SELECT count(*)</code> over the same 100,000 rows, as a non-superuser role.<small>2026-09-26, build 9793cb5</small></td></tr>
-            <tr><td class="v">713 ms</td><td><code>UPDATE … SET v = v + 1</code> on all 100,000 rows in one statement.<small>2026-09-26, build 9793cb5</small></td></tr>
-            <tr><td class="v">0.25–0.28 ms</td><td>Range filter with <code>ORDER BY k LIMIT 20</code> on 500,000 rows after <code>ANALYZE</code>; the plan reads the index in order and stops at the limit. Best of five after a warm-up.<small>2026-09-27, build c37b16f</small></td></tr>
-            <tr><td class="v">0.27–0.29 s</td><td>Server start to first query answered, 600,000 rows of 400 random bytes with a primary key, 296 MB checkpoint image.<small>2026-09-27, build 259200c</small></td></tr>
-            <tr><td class="v">64 MB</td><td>Resident memory during a full scan of those 600,000 rows with the page cache bounded at 64 MB (engine probe, 140 ms). Opening the engine took 4 ms.<small>2026-09-27, build 259200c</small></td></tr>
-            <tr><td class="v">33/33, 26/26</td><td>Driver checks passed by the published Python 0.1.2 and Rust 0.1.2 packages against a release server.<small>2026-10-14, build 0437b3e</small></td></tr>
-          </tbody>
-        </table>
-      <div>
-          <div class="chart" id="encChart">
-            <h3>Cost of encryption at rest</h3>
-            <p class="sub">200,000 rows of 200 bytes, transactions of 1,000 rows, median of three runs. Each pair of bars has its own scale.</p>
-            <ul class="legend"><li><i class="sw-base"></i>unencrypted</li><li><i class="sw-a"></i>encrypted</li></ul>
-<svg viewBox="0 0 420 262" role="img" aria-label="Bar chart. Bulk insert 1.42 s unencrypted, 1.51 s encrypted. Checkpoint 41 ms and 51 ms. Reopen 3.5 ms and 3.6 ms. Scan from a cold cache 24 ms and 42 ms.">
+    </header>
+    <table class="mtable">
+      <colgroup><col class="ck" /><col /></colgroup>
+      <thead><tr><th scope="col">Result, date and build</th><th scope="col">What was measured</th></tr></thead>
+      <tbody>
+        <tr><td class="v">0.1 ms<small>2026-09-26, build 9793cb5</small></td><td>Median and 95th-percentile primary-key lookup, 1,000 lookups on a 100,000-row table, Python driver over TCP loopback, one connection.</td></tr>
+        <tr><td class="v">2.7 ms<small>2026-09-26, build 9793cb5</small></td><td><code>SELECT count(*)</code> over the same 100,000 rows, as a non-superuser role.</td></tr>
+        <tr><td class="v">713 ms<small>2026-09-26, build 9793cb5</small></td><td><code>UPDATE … SET v = v + 1</code> on all 100,000 rows in one statement.</td></tr>
+        <tr><td class="v">0.25–0.28 ms<small>2026-09-27, build c37b16f</small></td><td>Range filter with <code>ORDER BY k LIMIT 20</code> on 500,000 rows after <code>ANALYZE</code>; the plan reads the index in order and stops at the limit. Best of five after a warm-up.</td></tr>
+        <tr><td class="v">0.27–0.29 s<small>2026-09-27, build 259200c</small></td><td>Server start to first query answered, 600,000 rows of 400 random bytes with a primary key, 296 MB checkpoint image.</td></tr>
+        <tr><td class="v">64 MB<small>2026-09-27, build 259200c</small></td><td>Resident memory during a full scan of those 600,000 rows with the page cache bounded at 64 MB (engine probe, 140 ms). Opening the engine took 4 ms.</td></tr>
+        <tr><td class="v">33/33, 26/26<small>2026-10-14, build 0437b3e</small></td><td>Driver checks passed by the published Python 0.1.2 and Rust 0.1.2 packages against a release server.</td></tr>
+      </tbody>
+    </table>
+    <div class="chart chart-row" id="encChart">
+      <div class="chart-k">
+        <h3>Cost of encryption at rest</h3>
+        <p class="sub">200,000 rows of 200 bytes, transactions of 1,000 rows, median of three runs. Each pair of bars has its own scale.</p>
+        <ul class="legend"><li><i class="sw-base"></i>unencrypted</li><li><i class="sw-a"></i>encrypted</li></ul>
+        <p class="sub">A sealed page takes 8,220 bytes instead of 8,192, and a log record 28 bytes more. Pages already in the cache cost nothing extra.</p>
+      </div>
+      <div class="chart-t">
+<svg viewBox="0 0 760 262" role="img" aria-label="Bar chart. Bulk insert 1.42 s unencrypted, 1.51 s encrypted. Checkpoint 41 ms and 51 ms. Reopen 3.5 ms and 3.6 ms. Scan from a cold cache 24 ms and 42 ms.">
   <path class="d-tick" d="M0.5 24v36M0.5 88v36M0.5 152v36M0.5 216v36"/>
   <text class="d-txt-2" x="0" y="18">bulk insert</text>
-  <rect class="bar bar-base" tabindex="0" data-tip="bulk insert, unencrypted: 1.42 s" x="1" y="26" width="281" height="15" rx="3"/><text class="d-txt-3 val" x="290" y="38">1.42 s</text>
-  <rect class="bar bar-a" tabindex="0" data-tip="bulk insert, encrypted: 1.51 s" x="1" y="43" width="299" height="15" rx="3"/><text class="d-txt-s val" x="308" y="55">1.51 s</text>
+  <rect class="bar bar-base" tabindex="0" data-tip="bulk insert, unencrypted: 1.42 s" x="1" y="26" width="602" height="15" rx="3"/><text class="d-txt-3 val" x="611" y="38">1.42 s</text>
+  <rect class="bar bar-a" tabindex="0" data-tip="bulk insert, encrypted: 1.51 s" x="1" y="43" width="640" height="15" rx="3"/><text class="d-txt-s val" x="649" y="55">1.51 s</text>
 
   <text class="d-txt-2" x="0" y="82">checkpoint</text>
-  <rect class="bar bar-base" tabindex="0" data-tip="checkpoint, unencrypted: 41 ms" x="1" y="90" width="240" height="15" rx="3"/><text class="d-txt-3 val" x="249" y="102">41 ms</text>
-  <rect class="bar bar-a" tabindex="0" data-tip="checkpoint, encrypted: 51 ms" x="1" y="107" width="299" height="15" rx="3"/><text class="d-txt-s val" x="308" y="119">51 ms</text>
+  <rect class="bar bar-base" tabindex="0" data-tip="checkpoint, unencrypted: 41 ms" x="1" y="90" width="515" height="15" rx="3"/><text class="d-txt-3 val" x="524" y="102">41 ms</text>
+  <rect class="bar bar-a" tabindex="0" data-tip="checkpoint, encrypted: 51 ms" x="1" y="107" width="640" height="15" rx="3"/><text class="d-txt-s val" x="649" y="119">51 ms</text>
 
   <text class="d-txt-2" x="0" y="146">reopen</text>
-  <rect class="bar bar-base" tabindex="0" data-tip="reopen, unencrypted: 3.5 ms" x="1" y="154" width="291" height="15" rx="3"/><text class="d-txt-3 val" x="300" y="166">3.5 ms</text>
-  <rect class="bar bar-a" tabindex="0" data-tip="reopen, encrypted: 3.6 ms" x="1" y="171" width="299" height="15" rx="3"/><text class="d-txt-s val" x="308" y="183">3.6 ms</text>
+  <rect class="bar bar-base" tabindex="0" data-tip="reopen, unencrypted: 3.5 ms" x="1" y="154" width="622" height="15" rx="3"/><text class="d-txt-3 val" x="631" y="166">3.5 ms</text>
+  <rect class="bar bar-a" tabindex="0" data-tip="reopen, encrypted: 3.6 ms" x="1" y="171" width="640" height="15" rx="3"/><text class="d-txt-s val" x="649" y="183">3.6 ms</text>
 
   <text class="d-txt-2" x="0" y="210">scan, cold cache</text>
-  <rect class="bar bar-base" tabindex="0" data-tip="cold scan, unencrypted: 24 ms" x="1" y="218" width="170" height="15" rx="3"/><text class="d-txt-3 val" x="179" y="230">24 ms</text>
-  <rect class="bar bar-a" tabindex="0" data-tip="cold scan, encrypted: 42 ms" x="1" y="235" width="299" height="15" rx="3"/><text class="d-txt-s val" x="308" y="247">42 ms</text>
+  <rect class="bar bar-base" tabindex="0" data-tip="cold scan, unencrypted: 24 ms" x="1" y="218" width="366" height="15" rx="3"/><text class="d-txt-3 val" x="375" y="230">24 ms</text>
+  <rect class="bar bar-a" tabindex="0" data-tip="cold scan, encrypted: 42 ms" x="1" y="235" width="640" height="15" rx="3"/><text class="d-txt-s val" x="649" y="247">42 ms</text>
 </svg>
-            <div class="sr"><table>
+        <div class="sr"><table>
               <caption>Cost of encryption at rest, median of three runs</caption>
               <thead><tr><th>Operation</th><th>Unencrypted</th><th>Encrypted</th></tr></thead>
               <tbody>
@@ -531,11 +503,6 @@ SELECT 1</span></pre></td>
                 <tr><td>Scan, cold cache</td><td>24 ms</td><td>42 ms</td></tr>
               </tbody>
             </table></div>
-            <p class="sub" style="margin:12px 0 0">A sealed page takes 8,220 bytes instead of 8,192, and a log record 28 bytes more. Pages already in the cache cost nothing extra.</p>
-          </div>
-          <div class="conditions">
-            <p>Measured on an Apple Silicon MacBook Pro with a local disk, release builds, outside a container. Times taken over the wire include the round trip through the Python driver on loopback.</p>
-          </div>
       </div>
     </div>
   </div>
@@ -544,33 +511,22 @@ SELECT 1</span></pre></td>
 <!-- ================================================================ drivers -->
 <section class="sec" id="drivers" aria-labelledby="drv-title">
   <div class="wrap sec-in">
-    <div class="sec-head split">
-      <div>
+    <header class="sec-head">
+      <div class="head-k">
         <h2 id="drv-title">Drivers</h2>
+        <p class="head-link"><a class="more" href="docs/clients.html">Connection settings, TLS, pooling and notifications</a></p>
       </div>
       <p class="lede">
         Every driver speaks the protocol directly and binds parameters as <code>$1</code>,
         <code>$2</code>. Typed columns come back as the language's own types: integers, decimals,
         datetimes, parsed JSON.
       </p>
-    </div>
-      <div class="drivers" data-tabs>
-        <div class="dtabs" role="tablist" aria-label="Driver language">
-          <button type="button" role="tab" id="dt-py" aria-controls="dp-py" aria-selected="true">Python</button>
-          <button type="button" role="tab" id="dt-rs" aria-controls="dp-rs" aria-selected="false">Rust</button>
-          <button type="button" role="tab" id="dt-js" aria-controls="dp-js" aria-selected="false">Node.js</button>
-          <button type="button" role="tab" id="dt-go" aria-controls="dp-go" aria-selected="false">Go</button>
-          <button type="button" role="tab" id="dt-java" aria-controls="dp-java" aria-selected="false">Java</button>
-          <button type="button" role="tab" id="dt-rb" aria-controls="dp-rb" aria-selected="false">Ruby</button>
-          <button type="button" role="tab" id="dt-php" aria-controls="dp-php" aria-selected="false">PHP</button>
-          <button type="button" role="tab" id="dt-net" aria-controls="dp-net" aria-selected="false">.NET</button>
-        </div>
-
-        <div class="dpanel" role="tabpanel" id="dp-py" aria-labelledby="dt-py">
-          <div class="dmeta"><h3>Python <span class="status pub">PyPI 0.1.2</span></h3>
-            <dl><dt>Install</dt><dd>pip install nusadb</dd><dt>Extras</dt><dd>[sqlalchemy] [asyncio] [django]</dd><dt>URL</dt><dd>nusadb://user:pw@host:5678/db</dd><dt>API</dt><dd>DB-API 2.0, asyncio</dd></dl>
-          </div>
-          <div class="dcode"><div class="code"><div class="code-bar"><span>python</span><button class="copy" type="button"><em>Copy</em></button></div>
+    </header>
+    <div class="drv">
+      <div class="drv-item">
+        <h3>Python <span class="status pub">PyPI 0.1.4</span><code>pip install nusadb</code></h3>
+        <dl><dt>connect</dt><dd><code>nusadb://user:pw@host:5678/db</code></dd><dt>API</dt><dd>DB-API 2.0, asyncio</dd><dt>extras</dt><dd><code>[sqlalchemy]</code> <code>[asyncio]</code> <code>[django]</code></dd></dl>
+        <div class="code"><div class="code-bar"><span>python</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="k">import</span> nusadb
 
 conn = nusadb.connect(host=<span class="s">"127.0.0.1"</span>, port=<span class="s">5678</span>, user=<span class="s">"app"</span>,
@@ -579,117 +535,115 @@ cur = conn.cursor()
 cur.execute(<span class="s">"SELECT id, region FROM orders WHERE total &gt; $1"</span>, [<span class="s">100</span>])
 <span class="k">for</span> row <span class="k">in</span> cur:
     print(row)
-conn.close()</pre></div></div>
-        </div>
-
-        <div class="dpanel" role="tabpanel" id="dp-rs" aria-labelledby="dt-rs" hidden>
-          <div class="dmeta"><h3>Rust <span class="status pub">crates.io 0.1.2</span></h3>
-            <dl><dt>Install</dt><dd>cargo add nusadb</dd><dt>Features</dt><dd>tls, async, chrono, uuid, json, decimal</dd><dt>URL</dt><dd>nusadb://user:pw@host:5678/db (nusadbs:// for TLS)</dd></dl>
-          </div>
-          <div class="dcode"><div class="code"><div class="code-bar"><span>rust</span><button class="copy" type="button"><em>Copy</em></button></div>
+conn.close()</pre></div>
+      </div>
+      <div class="drv-item">
+        <h3>Rust <span class="status pub">crates.io 0.1.5</span><code>cargo add nusadb</code></h3>
+        <dl><dt>connect</dt><dd><code>nusadb://user:pw@host:5678/db</code>, <code>nusadbs://</code> for TLS</dd><dt>features</dt><dd><code>tls</code>, <code>async</code>, <code>chrono</code>, <code>uuid</code>, <code>json</code>, <code>decimal</code></dd></dl>
+        <div class="code"><div class="code-bar"><span>rust</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="k">use</span> nusadb::Connection;
 
-<span class="k">let mut</span> conn = Connection::connect(<span class="s">"nusadb://app:change-me@127.0.0.1:5678/nusadb"</span>)?;
+<span class="k">let mut</span> conn = Connection::connect(
+    <span class="s">"nusadb://app:change-me@127.0.0.1:5678/nusadb"</span>)?;
 <span class="k">let</span> rows = conn.query_params(
-    <span class="s">"SELECT id, region FROM orders WHERE region = $1"</span>, &amp;[&amp;<span class="s">"east"</span>])?;</pre></div></div>
-        </div>
-
-        <div class="dpanel" role="tabpanel" id="dp-js" aria-labelledby="dt-js" hidden>
-          <div class="dmeta"><h3>Node.js <span class="status pub">npm 0.1.0</span></h3>
-            <dl><dt>Install</dt><dd>npm install nusadb</dd><dt>Requires</dt><dd>Node 16+</dd><dt>API</dt><dd>Promise-based, TypeScript typings</dd></dl>
-          </div>
-          <div class="dcode"><div class="code"><div class="code-bar"><span>javascript</span><button class="copy" type="button"><em>Copy</em></button></div>
+    <span class="s">"SELECT id, region FROM orders WHERE region = $1"</span>, &amp;[&amp;<span class="s">"east"</span>])?;</pre></div>
+      </div>
+      <div class="drv-item">
+        <h3>Node.js <span class="status pub">npm 0.2.1</span><code>npm install nusadb</code></h3>
+        <dl><dt>requires</dt><dd>Node 16+</dd><dt>API</dt><dd>Promise-based, TypeScript typings</dd></dl>
+        <div class="code"><div class="code-bar"><span>javascript</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="k">const</span> { connect } = require(<span class="s">'nusadb'</span>);
 
 <span class="k">const</span> conn = <span class="k">await</span> connect({ host: <span class="s">'127.0.0.1'</span>, port: <span class="s">5678</span>, user: <span class="s">'app'</span>,
                              password: <span class="s">'change-me'</span>, database: <span class="s">'nusadb'</span> });
-<span class="k">const</span> res = <span class="k">await</span> conn.query(<span class="s">'SELECT id, region FROM orders WHERE region = $1'</span>, [<span class="s">'east'</span>]);
+<span class="k">const</span> res = <span class="k">await</span> conn.query(
+  <span class="s">'SELECT id, region FROM orders WHERE region = $1'</span>, [<span class="s">'east'</span>]);
 console.log(res.rows);
-<span class="k">await</span> conn.close();</pre></div></div>
-        </div>
-
-        <div class="dpanel" role="tabpanel" id="dp-go" aria-labelledby="dt-go" hidden>
-          <div class="dmeta"><h3>Go <span class="status pub">v0.1.0</span></h3>
-            <dl><dt>Install</dt><dd>go get github.com/nusadb/go</dd><dt>Requires</dt><dd>Go 1.24+</dd><dt>API</dt><dd>database/sql, driver name nusadb</dd></dl>
-          </div>
-          <div class="dcode"><div class="code"><div class="code-bar"><span>go</span><button class="copy" type="button"><em>Copy</em></button></div>
+<span class="k">await</span> conn.close();</pre></div>
+      </div>
+      <div class="drv-item">
+        <h3>Go <span class="status pub">v0.2.0</span><code>go get github.com/nusadb/go</code></h3>
+        <dl><dt>requires</dt><dd>Go 1.24+</dd><dt>API</dt><dd><code>database/sql</code>, driver name <code>nusadb</code></dd></dl>
+        <div class="code"><div class="code-bar"><span>go</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="k">import</span> (
     <span class="s">"database/sql"</span>
     _ <span class="s">"github.com/nusadb/go"</span>
 )
 
-db, err := sql.Open(<span class="s">"nusadb"</span>, <span class="s">"nusadb://app:change-me@127.0.0.1:5678/nusadb"</span>)
+db, err := sql.Open(<span class="s">"nusadb"</span>,
+    <span class="s">"nusadb://app:change-me@127.0.0.1:5678/nusadb"</span>)
 <span class="k">var</span> region <span class="k">string</span>
-err = db.QueryRow(<span class="s">"SELECT region FROM orders WHERE id = $1"</span>, <span class="s">1</span>).Scan(&amp;region)</pre></div></div>
-        </div>
-
-        <div class="dpanel" role="tabpanel" id="dp-java" aria-labelledby="dt-java" hidden>
-          <div class="dmeta"><h3>Java <span class="status pub">Maven Central 0.3.0</span></h3>
-            <dl><dt>Artifact</dt><dd>com.nusadb:nusadb-jdbc:0.3.0</dd><dt>Also</dt><dd>nusadb-bom, nusadb-hibernate5, nusadb-hibernate6, nusadb-spring-boot-starter</dd><dt>Requires</dt><dd>Java 17+</dd><dt>URL</dt><dd>jdbc:nusadb://user:pw@host:5678/db</dd></dl>
-          </div>
-          <div class="dcode"><div class="code"><div class="code-bar"><span>java</span><button class="copy" type="button"><em>Copy</em></button></div>
+err = db.QueryRow(<span class="s">"SELECT region FROM orders WHERE id = $1"</span>, <span class="s">1</span>).
+    Scan(&amp;region)</pre></div>
+      </div>
+      <div class="drv-item">
+        <h3>Java <span class="status pub">Maven Central 0.3.3</span><code>com.nusadb:nusadb-jdbc:0.3.3</code></h3>
+        <dl><dt>connect</dt><dd><code>jdbc:nusadb://user:pw@host:5678/db</code></dd><dt>requires</dt><dd>Java 17+</dd><dt>also</dt><dd><code>nusadb-bom</code>, <code>nusadb-hibernate5</code>, <code>nusadb-hibernate6</code>, <code>nusadb-spring-boot-starter</code></dd></dl>
+        <div class="code"><div class="code-bar"><span>java</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="k">import</span> java.sql.*;
 
 String url = <span class="s">"jdbc:nusadb://app:change-me@127.0.0.1:5678/nusadb"</span>;
 <span class="k">try</span> (Connection conn = DriverManager.getConnection(url);
-     PreparedStatement ps = conn.prepareStatement(<span class="s">"SELECT region FROM orders WHERE id = $1"</span>)) {
+     PreparedStatement ps = conn.prepareStatement(
+         <span class="s">"SELECT region FROM orders WHERE id = $1"</span>)) {
     ps.setLong(<span class="s">1</span>, <span class="s">1</span>);
     <span class="k">try</span> (ResultSet rs = ps.executeQuery()) {
         <span class="k">while</span> (rs.next()) System.out.println(rs.getString(<span class="s">"region"</span>));
     }
-}</pre></div></div>
-        </div>
-
-        <div class="dpanel" role="tabpanel" id="dp-rb" aria-labelledby="dt-rb" hidden>
-          <div class="dmeta"><h3>Ruby <span class="status pub">RubyGems 0.1.0</span></h3>
-            <dl><dt>Install</dt><dd>gem install nusadb</dd><dt>Requires</dt><dd>Ruby 2.7+</dd></dl>
-          </div>
-          <div class="dcode"><div class="code"><div class="code-bar"><span>ruby</span><button class="copy" type="button"><em>Copy</em></button></div>
+}</pre></div>
+      </div>
+      <div class="drv-item">
+        <h3>Ruby <span class="status pub">RubyGems 0.2.0</span><code>gem install nusadb</code></h3>
+        <dl><dt>requires</dt><dd>Ruby 2.7+</dd></dl>
+        <div class="code"><div class="code-bar"><span>ruby</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="k">require</span> <span class="s">'nusadb'</span>
 
 conn = NusaDB.connect(host: <span class="s">'127.0.0.1'</span>, port: <span class="s">5678</span>, user: <span class="s">'app'</span>,
                       password: <span class="s">'change-me'</span>, database: <span class="s">'nusadb'</span>)
-result = conn.query(<span class="s">'SELECT id, region FROM orders WHERE region = $1'</span>, [<span class="s">'east'</span>])
-conn.close</pre></div></div>
-        </div>
-
-        <div class="dpanel" role="tabpanel" id="dp-php" aria-labelledby="dt-php" hidden>
-          <div class="dmeta"><h3>PHP <span class="status pub">Packagist v0.1.0</span></h3>
-            <dl><dt>Install</dt><dd>composer require nusadb/nusadb</dd><dt>Requires</dt><dd>PHP 7.2+, ext-sockets</dd><dt>DSN</dt><dd>nusadb:host=…;port=5678;dbname=…</dd></dl>
-          </div>
-          <div class="dcode"><div class="code"><div class="code-bar"><span>php</span><button class="copy" type="button"><em>Copy</em></button></div>
+result = conn.query(<span class="s">'SELECT id, region FROM orders WHERE region = $1'</span>,
+                    [<span class="s">'east'</span>])
+conn.close</pre></div>
+      </div>
+      <div class="drv-item">
+        <h3>PHP <span class="status pub">Packagist v0.2.0</span><code>composer require nusadb/nusadb</code></h3>
+        <dl><dt>DSN</dt><dd><code>nusadb:host=…;port=5678;dbname=…</code></dd><dt>requires</dt><dd>PHP 7.2+, <code>ext-sockets</code></dd></dl>
+        <div class="code"><div class="code-bar"><span>php</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="k">use</span> NusaDB\Connection;
 
-$conn = <span class="k">new</span> Connection(<span class="s">'nusadb:host=127.0.0.1;port=5678;dbname=nusadb'</span>, <span class="s">'app'</span>, <span class="s">'change-me'</span>);
+$conn = <span class="k">new</span> Connection(<span class="s">'nusadb:host=127.0.0.1;port=5678;dbname=nusadb'</span>,
+                       <span class="s">'app'</span>, <span class="s">'change-me'</span>);
 $sel  = $conn-&gt;prepare(<span class="s">'SELECT id, region FROM orders WHERE region = $1'</span>);
 $sel-&gt;execute([<span class="s">'east'</span>]);
-<span class="k">foreach</span> ($sel-&gt;fetchAll() <span class="k">as</span> $row) { print_r($row); }</pre></div></div>
-        </div>
-
-        <div class="dpanel" role="tabpanel" id="dp-net" aria-labelledby="dt-net" hidden>
-          <div class="dmeta"><h3>.NET <span class="status src">not on NuGet yet</span></h3>
-            <dl><dt>Package</dt><dd>NusaDb, net8.0</dd><dt>Status</dt><dd>ADO.NET provider, not yet published</dd><dt>Connection</dt><dd>Host=…;Port=5678;User=…;Database=…</dd></dl>
-          </div>
-          <div class="dcode"><div class="code"><div class="code-bar"><span>c#</span><button class="copy" type="button"><em>Copy</em></button></div>
+<span class="k">foreach</span> ($sel-&gt;fetchAll() <span class="k">as</span> $row) { print_r($row); }</pre></div>
+      </div>
+      <div class="drv-item">
+        <h3>.NET <span class="status src">not on NuGet yet</span><code>NusaDb, net8.0</code></h3>
+        <dl><dt>connect</dt><dd><code>Host=…;Port=5678;User=…;Database=…</code></dd><dt>status</dt><dd>ADO.NET provider, not yet published</dd></dl>
+        <div class="code"><div class="code-bar"><span>c#</span><button class="copy" type="button"><em>Copy</em></button></div>
 <pre><span class="k">using</span> NusaDb;
 
-<span class="k">await using var</span> conn = <span class="k">new</span> NusaConnection(<span class="s">"Host=127.0.0.1;Port=5678;User=app;Password=change-me;Database=nusadb"</span>);
+<span class="k">await using var</span> conn = <span class="k">new</span> NusaConnection(<span class="s">"Host=127.0.0.1;Port=5678;"</span> +
+    <span class="s">"User=app;Password=change-me;Database=nusadb"</span>);
 conn.Open();
 <span class="k">using var</span> cmd = conn.CreateCommand();
 cmd.CommandText = <span class="s">"SELECT id, region FROM orders WHERE id = $1"</span>;
-cmd.Parameters.Add(<span class="k">new</span> NusaParameter(<span class="s">"1"</span>, <span class="s">1</span>));</pre></div></div>
-        </div>
+cmd.Parameters.Add(<span class="k">new</span> NusaParameter(<span class="s">"1"</span>, <span class="s">1</span>));</pre></div>
       </div>
-    <p style="margin-top:20px"><a class="more" href="docs/clients.html">Connection settings, TLS, pooling and notifications</a></p>
+    </div>
   </div>
 </section>
 
 <!-- ================================================================ install -->
 <section class="sec quiet" id="install" aria-labelledby="inst-title">
   <div class="wrap sec-in">
-    <div class="sec-head">
-      <h2 id="inst-title">Install</h2>
-    </div>
+    <header class="sec-head">
+      <div class="head-k"><h2 id="inst-title">Install</h2></div>
+      <p class="lede">
+        Each way gives the same two binaries, <code>nusadb-server</code> and <code>nusadb-cli</code>.
+        The server listens on <code>0.0.0.0:5678</code> unless <code>--listen</code> says otherwise,
+        and keeps its databases under <code>--data-dir</code>, <code>./data</code> by default.
+      </p>
+    </header>
     <div class="install-grid">
         <section aria-labelledby="i1">
           <h3 id="i1">Container image</h3>
@@ -734,51 +688,18 @@ cd nusadb-v0.1.0-beta.14-$TARGET
 
 <!-- ================================================================ faq -->
 <section class="sec" id="faq" aria-labelledby="faq-title">
-  <div class="wrap sec-in side">
-    <header>
-      <h2 id="faq-title">Questions</h2>
+  <div class="wrap sec-in">
+    <header class="sec-head">
+      <div class="head-k"><h2 id="faq-title">Questions</h2></div>
     </header>
-    <div class="faq">
-      <details>
-        <summary>Can I connect with a client written for another database?</summary>
-        <div><p>No. NusaDB has its own wire protocol, and a client that sends another engine's handshake gets no answer, so it looks like a connection that hangs. Use <code>nusadb-cli</code>, one of the eight drivers, or write a client against the <a href="https://github.com/nusadb/nusadb/blob/master/docs/wire-protocol.md">protocol specification</a>. SQL written for other engines usually runs unchanged.</p></div>
-      </details>
-      <details>
-        <summary>What happens on a crash?</summary>
-        <div><p>Every transaction whose <code>COMMIT</code> returned is there after restart, and nothing of one that had not. The engine opens the last checkpoint image, loads pages from its segments as they are used, and replays the log written after it. Restart time grows with the log written since the last checkpoint, not with the size of the data.</p></div>
-      </details>
-      <details>
-        <summary>Why did my transaction fail with 40001?</summary>
-        <div><p>Locks do not wait. When two transactions write the same row, or a serializable transaction would see a result no serial order could produce, one of them fails with <code>40001</code> and should be retried. A single autocommit statement is retried by the server, up to <code>max_autocommit_retries</code> attempts (50 by default). Explicit transactions need a retry loop in the application; <a href="docs/transactions.html#the-retry-loop-required-discipline">the transactions page</a> has one in several languages.</p></div>
-      </details>
-      <details>
-        <summary>Does my data have to fit in memory?</summary>
-        <div><p>Table pages and B-tree index pages do not. They are loaded from segments on first use, evicted when clean and spilled when changed. Index entries larger than about 2 KB, notes for index entries awaiting purge, and HNSW vector graphs stay in memory. When those reach the bound, the next insert or update fails with an out-of-memory error rather than the process growing until the host kills it.</p></div>
-      </details>
-      <details>
-        <summary>How do I back up a running server?</summary>
-        <div><p>A checkpoint image with the segments it names is a consistent copy of one database, taken while the server keeps writing. <code>--backup-dir</code> takes hard-link snapshots of them on a schedule. For point-in-time restore, add <code>--wal-archive-dir</code> and rebuild offline with <code>--restore-database</code> and <code>--restore-to-time</code>. Copying backups off the machine is up to you.</p></div>
-      </details>
-      <details>
-        <summary>Is it ready for production?</summary>
-        <div><p>It is a pre-1.0 beta. The storage format is versioned and a newer release upgrades an older data directory in place, but interfaces can still change between releases, and the features on the <a href="docs/limits.html">limits page</a> are not built. Read that page before deciding.</p></div>
-      </details>
-      <details>
-        <summary>Which SQL does it accept?</summary>
-        <div><p>Most of standard SQL that makes sense on one node: joins of every kind, subqueries, CTEs including recursive ones, window functions, grouping sets, <code>MERGE</code>, <code>ON CONFLICT</code>, triggers, SQL and NusaScript routines, views and materialized views, partitioned tables, sequences, and a wide type system. The <a href="docs/sql.html#statement-index">statement index</a> lists each statement with an example, and <a href="docs/sql.html#not-accepted">not accepted</a> lists what is refused.</p></div>
-      </details>
-    </div>
-  </div>
-</section>
-
-<section class="close" aria-labelledby="close-title">
-  <div class="wrap">
-    <div class="close-in">
-      <h2 id="close-title">Getting started</h2>
-      <div class="actions">
-        <a class="btn btn-primary" href="docs/getting-started.html">Get started</a>
-        <a class="btn btn-line" href="docs/internals.html">How it works</a>
-      </div>
+    <div class="qa">
+      <div class="qa-item"><h3>Can I connect with a client written for another database?</h3><p>No. NusaDB has its own wire protocol, and a client that sends another engine's handshake gets no answer, so it looks like a connection that hangs. Use <code>nusadb-cli</code>, one of the eight drivers, or write a client against the <a href="https://github.com/nusadb/nusadb/blob/master/docs/wire-protocol.md">protocol specification</a>. SQL written for other engines usually runs unchanged.</p></div>
+      <div class="qa-item"><h3>What happens on a crash?</h3><p>Every transaction whose <code>COMMIT</code> returned is there after restart, and nothing of one that had not. The engine opens the last checkpoint image, loads pages from its segments as they are used, and replays the log written after it. Restart time grows with the log written since the last checkpoint, not with the size of the data.</p></div>
+      <div class="qa-item"><h3>Why did my transaction fail with 40001?</h3><p>Locks do not wait. When two transactions write the same row, or a serializable transaction would see a result no serial order could produce, one of them fails with <code>40001</code> and should be retried. A single autocommit statement is retried by the server, up to <code>max_autocommit_retries</code> attempts (50 by default). Explicit transactions need a retry loop in the application; <a href="docs/transactions.html#the-retry-loop-required-discipline">the transactions page</a> has one in several languages.</p></div>
+      <div class="qa-item"><h3>Does my data have to fit in memory?</h3><p>Table pages and B-tree index pages do not. They are loaded from segments on first use, evicted when clean and spilled when changed. Index entries larger than about 2 KB, notes for index entries awaiting purge, and HNSW vector graphs stay in memory. When those reach the bound, the next insert or update fails with an out-of-memory error rather than the process growing until the host kills it.</p></div>
+      <div class="qa-item"><h3>How do I back up a running server?</h3><p>A checkpoint image with the segments it names is a consistent copy of one database, taken while the server keeps writing. <code>--backup-dir</code> takes hard-link snapshots of them on a schedule. For point-in-time restore, add <code>--wal-archive-dir</code> and rebuild offline with <code>--restore-database</code> and <code>--restore-to-time</code>. Copying backups off the machine is up to you.</p></div>
+      <div class="qa-item"><h3>Is it ready for production?</h3><p>It is a pre-1.0 beta. The storage format is versioned and a newer release upgrades an older data directory in place, but interfaces can still change between releases, and the features on the <a href="docs/limits.html">limits page</a> are not built. Read that page before deciding.</p></div>
+      <div class="qa-item"><h3>Which SQL does it accept?</h3><p>Most of standard SQL that makes sense on one node: joins of every kind, subqueries, CTEs including recursive ones, window functions, grouping sets, <code>MERGE</code>, <code>ON CONFLICT</code>, triggers, SQL and NusaScript routines, views and materialized views, partitioned tables, sequences, and a wide type system. The <a href="docs/sql.html#statement-index">statement index</a> lists each statement with an example, and <a href="docs/sql.html#not-accepted">not accepted</a> lists what is refused.</p></div>
     </div>
   </div>
 </section>
@@ -828,7 +749,7 @@ cd nusadb-v0.1.0-beta.14-$TARGET
   </div>
 </footer>
 
-<script src="js/main.js?v=20261226" defer></script>
-<script src="js/write-path.js?v=20261226" defer></script>
+<script src="js/main.js?v=20261227" defer></script>
+<script src="js/write-path.js?v=20261227" defer></script>
 </body>
 </html>
