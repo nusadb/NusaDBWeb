@@ -14,7 +14,7 @@
   var stage = fig.querySelector("[data-src]");
   function fallback() {
     if (stage.querySelector("svg, img")) return;
-    var img = new Image(600, 217);
+    var img = new Image(600, 202);
     img.src = stage.getAttribute("data-src");
     img.alt = fig.getAttribute("data-alt") || "";
     stage.appendChild(img);
@@ -61,7 +61,7 @@ function translateAlong(projection, by) {
     return `translate(${fine(x)} ${fine(y)})`;
 }
 
-const GEO = {"P":{"origin":[391.1364404129977,203.82019597578523],"scale":1.0347134544608827,"azimuth":100,"elevation":35},"WIDTH":760,"HEIGHT":330,"CROPS":{"rec":[75.67,48.89,290.41,252.53],"lz4":[179.24,49.68,289.5,251.74],"keys":[240.89,70.32,265.54,230.91],"seal":[319.51,39.41,301.32,262.01],"frame":[432.91,51.26,287.68,250.16],"append":[364.85,28.57,305.41,265.57],"walL":[97.23,28.57,292,253.91],"walM":[312.17,28.57,292,253.91],"walR":[405.02,28.57,292,253.91]},"EXTENT":[2,28.57,756,272.85],"PROBE":[[-212,0,0],[-155.92000000000002,0,0],[-106.2,0,0],[-58.9,0,0],[9.300000000000004,0,0],[57.480000000000004,0,0],[106.54,0,0],[155.60000000000002,0,0],[184.20000000000002,0,0]],"LINKS":{"d2wal":[[146,7.6,0],[146,-52,0],[106.54,-52,0],[106.54,-61.6,0]],"mk2key":[[-20.6,-36,0],[2.6,-36,0]],"key2seal":[[38,-23.6,0],[38,5.6,0]],"seal2c":[[80.6,21,0],[137.6,21,0]],"lz2b":[[-55.4,21,0],[-4.4,21,0]],"a2lz":[[-157.4,21,0],[-106.4,21,0]]},"PATH":[[-132,21,0],[-125.8,21,0],[-36.95,21,0],[-30,21,0],[-23.05,21,0],[103.25,21,0],[109,21,0],[219.75,21,3.5]],"PK_W":[36.6,35.1,43.5],"HEAD_Y":-95};
+const GEO = {"P":{"origin":[380,265.1841768811403],"scale":0.9704921094999509,"azimuth":90,"elevation":40},"WIDTH":760,"HEIGHT":330,"CROPS":{"rec":[28.02,38.54,290.87,252.93],"lz4":[132.37,38.54,290.87,252.93],"keys":[177.79,38.54,290.87,252.93],"seal":[300.55,38.54,290.87,252.93],"frame":[455.53,38.54,290.87,252.93],"append":[425.33,38.54,290.87,252.93],"walL":[57.79,38.54,290.87,252.93],"walM":[244.63,38.54,290.87,252.93],"walR":[377.53,38.54,290.87,252.93]},"EXTENT":[4,38.54,752,252.93],"PROBE":[[-234,0,0],[-166.57,0,0],[-70.47,0,0],[-2.5799999999999983,0,0],[66.55,0,0],[135.68,0,0],[175.97999999999996,0,0]],"LINKS":{"d2wal":[[190,-72.4,0],[190,-118,0],[66.55,-118,0],[66.55,-161.6,0]],"mk2key":[[-51.85,-118,0],[-26.65,-118,0]],"key2seal":[[35.75,-107.6,0],[35.75,-74.4,0]],"seal2c":[[78.35,-59,0],[135.35,-59,0]],"lz2b":[[-57.65,-59,0],[-6.65,-59,0]],"a2lz":[[-159.65,-59,0],[-108.65,-59,0]]},"PATH":[[-134.25,-59,0],[-128.05,-59,0],[-39.2,-59,0],[-32.25,-59,0],[-25.3,-59,0],[101,-59,0],[106.75,-59,0],[217.5,-59,8]],"PK_W":[36.6,35.1,43.5],"HEAD_Y":-175};
 // Log records, as one pure timeline. Every pose the page draws and every word it prints comes from
 // stateAt(t) and the tables below. Inlined into the page with "export " stripped.
 //
@@ -85,8 +85,6 @@ const MODEL = {
   // btree.wal as it stands, from its first frame (a checkpoint empties the file; lsns keep
   // climbing); sizes are sealed frame sizes
   strip: [
-    { lsn: 1201, bytes: 164, kind: "put", txn: 902 },
-    { lsn: 1202, bytes: 62, kind: "commit", txn: 902 },
     { lsn: 1203, bytes: 153, kind: "put", txn: 903 },
     { lsn: 1204, bytes: 157, kind: "put", txn: 904 },
     { lsn: 1205, bytes: 62, kind: "commit", txn: 904 },
@@ -129,7 +127,7 @@ const STEPS = [
   },
   {
     title: "Replay in two passes",
-    caption: "The first pass collects the transactions with a commit record, 902, 904 and 905. The second applies only their records, in log order. Transaction 903 never committed, so lsn 1203 is skipped.",
+    caption: "The first pass collects the transactions with a commit record, 904 and 905. The second applies only their records, in log order. Transaction 903 never committed, so lsn 1203 is skipped.",
     act: ["wal", "reader"],
   },
 ];
@@ -202,9 +200,9 @@ function stateAt(time) {
     pk: { show: 0, at: 0, v: 0 },
     draw: Object.fromEntries(LINK_KEYS.map((key) => [key, 0])),
     flow: {},
-    hit: { lz4: 0, seal: 0, key: 0, master: 0, crc: 0, fsync: 0 },
-    frames: [1, 1, 1, 1, 1, 0, 0, 0], miss: 0, cut: 0,
-    ok: Array(8).fill(0), on: Array(8).fill(0), x: Array(8).fill(0),
+    hit: { lz4: 0, seal: 0, key: 0, master: 0, crc: 0, buf: 0, fsync: 0 },
+    frames: [1, 1, 1, 0, 0, 0], miss: 0, cut: 0,
+    ok: Array(6).fill(0), on: Array(6).fill(0), x: Array(6).fill(0),
     probe: { show: 0, at: -0.6 },
   };
   const dr = s.draw;
@@ -262,60 +260,61 @@ function stateAt(time) {
   if (now("append")) {
     dr.d2wal = span(u, 0.04, 0.3);
     s.flow.d2wal = 1;
-    s.frames[5] = span(u, 0.3, 0.62);
-    s.frames[6] = span(u, 0.5, 0.82);
-  } else if (done("append")) (dr.d2wal = 1), (s.frames[5] = 1), (s.frames[6] = 1);
+    s.hit.buf = pulse(u, 0.12, 0.6);
+    s.frames[3] = span(u, 0.3, 0.62);
+    s.frames[4] = span(u, 0.5, 0.82);
+  } else if (done("append")) (dr.d2wal = 1), (s.frames[3] = 1), (s.frames[4] = 1);
   if (now("fsync")) s.hit.fsync = pulse(u, 0.1, 0.8);
 
   // 6: a crash tears lsn 1208; the reader checks each frame and the file is cut after 1207
-  if (i >= PH.crash && i < PH.reset) s.frames[7] = now("crash") ? span(u, 0.2, 0.5) : 1;
+  if (i >= PH.crash && i < PH.reset) s.frames[5] = now("crash") ? span(u, 0.2, 0.5) : 1;
   if (now("crash")) s.miss = span(u, 0.45, 0.65);
   else if (i > PH.crash && i < PH.reset) s.miss = 1;
   if (now("scan")) {
-    const w = walk(u, 8);
+    const w = walk(u, 6);
     s.probe = { show: ease(u / 0.06), at: w.at };
-    for (let n = 0; n < 8; n++) {
+    for (let n = 0; n < 6; n++) {
       const lit = n < w.slot || (n === w.slot && w.dwell);
-      if (n < 7) s.ok[n] = lit ? 1 : 0;
+      if (n < 5) s.ok[n] = lit ? 1 : 0;
       else s.x[n] = lit ? 1 : 0;
     }
   }
   if (now("cut")) {
-    s.probe = { show: 1 - ease((u - 0.7) / 0.3), at: 7 };
-    s.ok = [1, 1, 1, 1, 1, 1, 1, 0];
-    s.x[7] = 1 - span(u, 0.3, 0.6);
+    s.probe = { show: 1 - ease((u - 0.7) / 0.3), at: 5 };
+    s.ok = [1, 1, 1, 1, 1, 0];
+    s.x[5] = 1 - span(u, 0.3, 0.6);
     s.cut = span(u, 0.2, 0.6);
   }
   if (i > PH.cut && i < PH.reset) s.cut = 1;
   if (s.cut > 0) {
-    s.frames[7] = 1 - s.cut;
+    s.frames[5] = 1 - s.cut;
     s.miss = 1 - s.cut;
   }
 
   // 7: pass 1 collects the commits, pass 2 applies their records in log order
   if (now("pass1") || now("pass2")) {
-    const w = walk(u, 7);
+    const w = walk(u, 5);
     s.probe = { show: ease(u / 0.06), at: w.at };
     const seen = (n) => n < w.slot || (n === w.slot && w.dwell);
     if (now("pass1")) {
       s.ok = s.ok.map(() => 1 - ease(u / 0.1));
-      for (const n of [1, 4, 6]) s.on[n] = seen(n) ? 1 : 0;
+      for (const n of [2, 4]) s.on[n] = seen(n) ? 1 : 0;
     } else {
-      for (const n of [1, 4, 6]) s.on[n] = 1;
-      for (const n of [0, 3, 5]) s.on[n] = seen(n) ? 1 : 0;
-      s.x[2] = seen(2) ? 1 : 0;
+      for (const n of [2, 4]) s.on[n] = 1;
+      for (const n of [1, 3]) s.on[n] = seen(n) ? 1 : 0;
+      s.x[0] = seen(0) ? 1 : 0;
     }
   }
   if (now("hold") || now("reset")) {
-    s.on = [1, 1, 0, 1, 1, 1, 1, 0];
-    s.x[2] = 1;
+    s.on = [0, 1, 1, 1, 1, 0];
+    s.x[0] = 1;
   }
 
   // reset: the changes fade out, then the drawing is back at its first state
   if (now("reset")) {
     s.fade = 1 - ease(u / 0.5);
     if (u >= 0.5) {
-      Object.assign(s, { fade: 1, card: [0, 0, 0, 0], body: 0, dh: [0, 0, 0], bracket: 0, frames: [1, 1, 1, 1, 1, 0, 0, 0], miss: 0, cut: 0, on: Array(8).fill(0), x: Array(8).fill(0) });
+      Object.assign(s, { fade: 1, card: [0, 0, 0, 0], body: 0, dh: [0, 0, 0], bracket: 0, frames: [1, 1, 1, 0, 0, 0], miss: 0, cut: 0, on: Array(6).fill(0), x: Array(6).fill(0) });
       LINK_KEYS.forEach((key) => (dr[key] = 0));
     }
   }
@@ -337,14 +336,14 @@ function readoutAt(time) {
     case "fsync": return `fsync: txn ${M.txn} is durable`;
     case "crash": return "crash while lsn 1208 is written: 68 of 159 B on disk";
     case "scan": {
-      const w = walk(s.u, 8);
+      const w = walk(s.u, 6);
       const f = M.strip[w.slot];
-      if (w.slot === 7 && w.dwell) return "lsn 1208: len 143, 52 B after the header: torn";
+      if (w.slot === 5 && w.dwell) return "lsn 1208: len 143, 52 B after the header: torn";
       return `lsn ${f.lsn}: crc ok, tag ok`;
     }
     case "cut": return "btree.wal cut after lsn 1207";
-    case "pass1": return "pass 1: txns 902, 904 and 905 have commits, 903 has none";
-    case "pass2": case "hold": return "pass 2: lsn 1201, 1204 and 1206 applied in order, 1203 skipped";
+    case "pass1": return "pass 1: txns 904 and 905 have commits, 903 has none";
+    case "pass2": case "hold": return "pass 2: lsn 1204 and 1206 applied in order, 1203 skipped";
     default: return "btree.wal ends at lsn 1205";
   }
 }
@@ -363,7 +362,7 @@ function focusAt(time) {
     case "frame": return "frame";
     case "append": case "fsync": return "append";
     case "crash": return "walR";
-    default: return s.probe.at < 2.5 ? "walL" : s.probe.at < 4.5 ? "walM" : "walR";
+    default: return s.probe.at < 1.5 ? "walL" : s.probe.at < 3.5 ? "walM" : "walR";
   }
 }
 
@@ -384,6 +383,7 @@ const body = q("[data-body]");
 const dh = byData("dh");
 const hits = byData("hit");
 const frames = byData("fr");
+const fileParts = byData("fs");
 const ok = byData("ok");
 const on = byData("on");
 const xs = byData("x");
@@ -518,12 +518,15 @@ function draw(time) {
 
   // btree.wal: appended frames drop in, the torn one appears and is cut away
   // appended frames slide on at the right end of the file
-  [5, 6].forEach((n) => {
+  // and the file grows under them: each appended run of bytes is its own part of the file
+  [3, 4].forEach((n) => {
     show(frames[n], Math.min(1, s.frames[n] * 1.6 * fade));
     move(frames[n], [14 * (1 - ease(s.frames[n])), 0, 5 * (1 - ease(s.frames[n]))]);
+    show(fileParts[n], Math.min(1, s.frames[n] * 3) * fade);
   });
-  show(frames[7], s.frames[7] * fade);
-  move(frames[7], [0, 0, s.cut > 0 ? 8 * ease(s.cut) : 6 * (1 - ease(s.frames[7]))]);
+  show(frames[5], s.frames[5] * fade);
+  move(frames[5], [0, 0, s.cut > 0 ? 8 * ease(s.cut) : 6 * (1 - ease(s.frames[5]))]);
+  show(fileParts[5], Math.min(1, s.frames[5] * 3) * fade);
   show(miss, s.miss * fade);
   for (let n = 0; n < s.ok.length; n++) {
     show(ok[n], s.ok[n] * fade);

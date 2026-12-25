@@ -508,7 +508,7 @@ html.js .wp-steps li.on b { color: var(--heading); }
    columns 1 to 5 beside the step list, two columns in 6 to 12. All seven
    titles and sentences sit in one grid cell, so the block is as tall as
    the tallest and the page never jumps; only the active one is visible. */
-.wpfig.center .wp-stage { grid-column: 1 / -1; aspect-ratio: 756 / 273; }
+.wpfig.center .wp-stage { grid-column: 1 / -1; aspect-ratio: 752 / 252.9; }
 .wpfig.center .wp-side { grid-column: 1 / -1; align-self: start; padding: 28px 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
 .wpfig.center .wp-now { grid-column: 1 / span 5; min-width: 0; }
 .wpfig.center .wp-steps { grid-column: 6 / -1; min-width: 0; }
@@ -585,50 +585,161 @@ html.js .wpfig.center .wp-steps li p { display: none; }
    box where it starts to the middle of the box where it ends (--mid). */
 .arch { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-3); }
 .arch-row {
-  --mid: 38px; --lq: 10px; --ld: calc(var(--k) - var(--gap) - 30px); --lu: calc(var(--k) - var(--gap) - 14px);
+  --mid: 45px; --lq: 10px; --ld: calc(var(--k) - var(--gap) - 30px); --lu: calc(var(--k) - var(--gap) - 14px);
   position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap);
   padding: 10px 0;
 }
-.arch-k { grid-column: 1 / span 4; min-width: 0; padding: 0 44px 0 28px; }
+.arch-k { grid-column: 1 / span 4; min-width: 0; padding: 0 44px 0 calc(22px + var(--sx)); }
 .arch-row > p { grid-column: 5 / -1; margin: 0; padding: 4px 0 14px; border-bottom: 1px solid var(--line); font-size: 15.5px; line-height: 1.6; color: var(--ink-2); max-width: none; }
 .arch-row:last-child > p { border-bottom: 0; }
+/* Each box is a slab seen from the front, a little above and to the right:
+   the box is the front face, ::before the top face (skewed back by --sx over
+   --sy), ::after the left end. All three are filled and share one edge, and
+   the slab casts a soft shadow down to the right. The faces hang outside the
+   box, so the box keeps the height it had before it became a slab (12 + 46 =
+   58 px; the trait 4 + 21 px on one line, 4 + 18 px a line + 2 when it wraps). */
 .arch-box {
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 10px;
-  min-height: 56px; padding: 8px 12px; border: 1px solid var(--d-stroke); border-radius: 4px; background: var(--d-fill);
+  position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 10px;
+  box-sizing: border-box; height: 46px; margin-top: 12px; padding: 5px 12px;
+  border: 0; outline: .6px solid var(--ax-edge); outline-offset: -.6px; background: var(--ax-front); box-shadow: var(--ax-shadow);
+  transition: outline-color .45s ease;
 }
-.arch-n { grid-row: span 2; font: 600 12.5px/20px var(--mono); color: var(--ink-3); }
-.arch-box b { font: 650 15px/20px var(--sans); color: var(--ink); }
-.arch-box code { grid-column: 2; background: none !important; padding: 0; font: 400 13px/20px var(--mono); color: var(--ink-2) !important; }
-.arch-log .arch-box { background: var(--signal-soft); border-color: var(--signal-line); }
-.arch-files .arch-box { background: var(--d-fill-2); }
-.arch-trait { --mid: 20px; padding: 0; }
-.arch-trait .arch-box { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; min-height: 0; padding: 2px 12px; background: var(--d-brand-fill); border-color: var(--d-brand); }
-.arch-trait .arch-box b { white-space: nowrap; }
-.arch-trait .arch-box b { font: 600 13px/18px var(--sans); color: var(--d-brand); }
+.arch-box::before, .arch-box::after { content: ""; position: absolute; box-sizing: border-box; border: .6px solid var(--ax-edge); transition: background-color .45s ease, border-color .45s ease; }
+.arch-box::before {
+  left: 0; right: 0; bottom: calc(100% - .6px); height: calc(var(--sy) + .6px); background: var(--ax-top);
+  transform-origin: 0 100%; transform: skewX(atan2(var(--sx), var(--sy)));
+}
+.arch-box::after {
+  right: calc(100% - .6px); top: 0; bottom: 0; width: calc(var(--sx) + .6px); background: var(--ax-side);
+  transform-origin: 100% 0; transform: skewY(atan2(var(--sy), var(--sx)));
+}
+.arch-n { grid-row: span 2; font: 600 12px/17px var(--mono); color: var(--ax-ink-2); }
+.arch-box b { font: 600 13px/17px var(--mono); color: var(--ax-ink); letter-spacing: 0; }
+.arch-box code { grid-column: 2; background: none !important; padding: 0; font: 400 12px/17px var(--mono); color: var(--ax-ink-2) !important; }
+.arch-trait { --mid: 15px; padding: 0; }
+.arch-trait .arch-box { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; height: auto; min-height: 21px; margin-top: 4px; padding: 1px 12px; }
+.arch-trait .arch-box b { white-space: nowrap; font: 600 12px/18px var(--mono); }
 .arch-trait .arch-box code { grid-column: auto; font-size: 12px; line-height: 18px; }
 .arch-trait > p { padding: 0 0 10px; font-size: 14.5px; }
 /* the three lines: query (::before), back up to the client (::after), down to the log (.arch-k::after) */
 .arch-row::before, .arch-row::after, .arch-k::after, .arch-k::before { content: none; position: absolute; pointer-events: none; }
-.arch-row.q::before, .arch-row.q-start::before, .arch-row.q-end::before { content: ""; left: var(--lq); top: 0; bottom: 0; border-left: 1.5px solid var(--d-brand); }
+.arch-row.q::before, .arch-row.q-start::before, .arch-row.q-end::before { content: ""; left: var(--lq); top: 0; bottom: 0; border-left: 1.2px solid var(--ax-q); }
 .arch-row.q-start::before { top: var(--mid); }
 .arch-row.q-end::before { bottom: auto; height: calc(var(--mid) - 6px); }
-.arch-row.cu::after, .arch-row.cu-start::after, .arch-row.cu-end::after { content: ""; left: var(--lu); top: 0; bottom: 0; border-left: 2px solid var(--signal-line); }
+.arch-row.cu::after, .arch-row.cu-start::after, .arch-row.cu-end::after { content: ""; left: var(--lu); top: 0; bottom: 0; border-left: 1.2px solid var(--ax-cl); }
 .arch-row.cu-end::after { top: calc(var(--mid) + 6px); }
 .arch-row.cu-start::after { bottom: auto; height: var(--mid); }
-.arch-row.cd .arch-k::after, .arch-row.cd-start .arch-k::after, .arch-row.cd-end .arch-k::after { content: ""; left: var(--ld); top: 0; bottom: 0; border-left: 2px solid var(--signal-line); }
+.arch-row.cd .arch-k::after, .arch-row.cd-start .arch-k::after, .arch-row.cd-end .arch-k::after { content: ""; left: var(--ld); top: 0; bottom: 0; border-left: 1.2px solid var(--ax-cl); }
 .arch-row.cd-start .arch-k::after { top: var(--mid); }
 .arch-row.cd-end .arch-k::after { bottom: auto; height: calc(var(--mid) - 6px); }
 /* arrowheads: into Storage, into Log, and back at the client */
 .arch-row.q-end .arch-k::before, .arch-row.cd-end .arch-k::before, .arch-row.cu-end .arch-k::before {
-  content: ""; width: 0; height: 0; border: 5px solid transparent; border-bottom: 0; border-top: 7px solid var(--signal-line);
-  top: calc(var(--mid) - 7px); left: calc(var(--ld) - 4px);
+  content: ""; width: 0; height: 0; border: 4px solid transparent; border-bottom: 0; border-top: 6px solid var(--ax-cl);
+  top: calc(var(--mid) - 6px); left: calc(var(--ld) - 3.4px);
 }
-.arch-row.q-end .arch-k::before { border-top-color: var(--d-brand); left: calc(var(--lq) - 4.25px); }
-.arch-row.cu-end .arch-k::before { border-top: 0; border-bottom: 7px solid var(--signal-line); top: var(--mid); left: calc(var(--lu) - 4px); }
-.arch-lbl { position: absolute; z-index: 1; top: 50%; white-space: nowrap; background: var(--bg); padding: 6px 0; font: 600 12px/1 var(--sans); }
-.lbl-q { left: var(--lq); color: var(--d-brand); transform: translate(-50%, -50%) rotate(-90deg); }
-.lbl-c { left: var(--lu); top: 100%; color: var(--signal); transform: translate(-50%, -50%) rotate(90deg); }
+.arch-row.q-end .arch-k::before { border-top-color: var(--ax-q); left: calc(var(--lq) - 3.4px); }
+.arch-row.cu-end .arch-k::before { border-top: 0; border-bottom: 6px solid var(--ax-cl); top: var(--mid); left: calc(var(--lu) - 3.4px); }
+/* the labels run along their own lines, on the line beside a slab:
+   "query" beside L3, between the stubs into L3 and the trait; "COMMIT,
+   fsync, ok" beside L2 on the outer right line, which has no stubs there */
+.arch-lbl { position: absolute; z-index: 1; white-space: nowrap; font: 600 12px/1 var(--mono); background: var(--bg); padding: 5px 0; }
+.lbl-q { left: var(--lq); top: calc(50% + 16px); color: var(--ax-q); transform: translate(-50%, -50%) rotate(-90deg); }
+.lbl-c { left: var(--lu); top: 50%; color: var(--ax-c); transform: translate(-50%, -50%) rotate(90deg); }
 .arch-legend { margin: 14px 0 0 var(--k); font-size: 14px; line-height: 1.6; color: var(--ink-3); max-width: 72ch; }
+/* slab tones: the faces, edges and blues of the Storage page slabs */
+.arch-wrap {
+  position: relative; isolation: isolate;
+  --sx: 12px; --sy: 14px;
+  --ax-top: #eff5fc; --ax-front: #dee8f6; --ax-side: #b3c9e8; --ax-edge: #5f83bb;
+  --ax-ink: #0D47A1; --ax-ink-2: #2c5797;
+  --ax-shadow: 7px 10px 14px -7px rgba(13, 71, 161, .30), 2px 3px 6px -2px rgba(13, 71, 161, .12);
+  --ax-lit-top: #90CAF9; --ax-lit-edge: #2196F3;
+  --ax-plate-top: #d9e5f5; --ax-plate-front: #b3c9e8; --ax-plate-side: #a3bde2; --ax-screw: #ffffff;
+  --ax-q: #0D47A1; --ax-c: #1565C0; --ax-cl: #2196F3; --ax-flow: #2196F3;
+  --ax-hdr: #0D47A1; --ax-body: #E3F2FD; --ax-body-2: #90CAF9; --ax-tok-top: #ffffff; --ax-tok-edge: #0D47A1;
+  --ax-bezel: #5f83bb; --ax-led: #BBDEFB; --ax-lamp: #2196F3; --ax-glow: rgba(33, 150, 243, .65);
+}
+.arch-log { --ax-top: #E3F2FD; --ax-front: #BBDEFB; --ax-side: #90CAF9; --ax-edge: #2196F3; }
+.arch-files { --ax-front: #e7effa; }
+/* the trait in the two faces of the logo mark */
+.arch-trait { --ax-top: var(--mark-top); --ax-front: var(--mark-front); --ax-side: #0b2550; --ax-edge: #0b2550; --ax-ink: #ffffff; --ax-ink-2: #BBDEFB; --ax-lit-top: #90CAF9; --ax-lit-edge: #0b2550; }
+.arch-row.lit .arch-box { outline-color: var(--ax-lit-edge); }
+.arch-row.lit .arch-box::before, .arch-row.lit .arch-box::after { border-color: var(--ax-lit-edge); }
+.arch-row.lit .arch-box::before { background: var(--ax-lit-top); }
+/* the base plate the stack stands on, under L7: 7 px deep in front of and
+   behind the slab, 14 px wider each side, two screws on its top */
+.arch-plate {
+  position: absolute; z-index: -1; left: calc(var(--sx) / 2 - 14px); right: calc(-14px - var(--sx) / 2); top: calc(100% + var(--sy) / 2); height: 7px;
+  outline: .6px solid var(--ax-edge); outline-offset: -.6px; background: var(--ax-plate-front);
+  box-shadow: 8px 12px 16px -8px rgba(13, 71, 161, .28);
+}
+.arch-plate::before, .arch-plate::after { content: ""; position: absolute; box-sizing: border-box; border: .6px solid var(--ax-edge); }
+.arch-plate::before {
+  left: 0; right: 0; bottom: calc(100% - .6px); height: calc(var(--sy) * 2 + .6px);
+  background:
+    radial-gradient(circle at 12px 50%, var(--ax-edge) 0 .7px, var(--ax-screw) 1px 2.2px, var(--ax-edge) 2.4px 3px, transparent 3.3px),
+    radial-gradient(circle at calc(100% - 12px) 50%, var(--ax-edge) 0 .7px, var(--ax-screw) 1px 2.2px, var(--ax-edge) 2.4px 3px, transparent 3.3px),
+    var(--ax-plate-top);
+  transform-origin: 0 100%; transform: skewX(atan2(var(--sx), var(--sy)));
+}
+.arch-plate::after {
+  right: calc(100% - .6px); top: 0; bottom: 0; width: calc(var(--sx) * 2 + .6px); background: var(--ax-plate-side);
+  transform-origin: 100% 0; transform: skewY(atan2(var(--sy), var(--sx)));
+}
+/* the fsync lamp on the log slab, as on the Write path drawing: an LED in a
+   bezel with its label, on the title line clear of the crate name and of a
+   packet waiting at the slab; dim when idle, lit with a soft glow by arch.js (--lamp) */
+.arch-lamp {
+  position: absolute; left: 84px; top: 9px; width: 14px; height: 10px; box-sizing: border-box;
+  outline: .6px solid var(--ax-edge); outline-offset: -.6px; background: var(--ax-bezel);
+}
+.arch-lamp::after {
+  content: ""; position: absolute; inset: 2.5px 3px; border-radius: 1px;
+  background: color-mix(in srgb, var(--ax-lamp) calc(var(--lamp, 0) * 100%), var(--ax-led));
+  box-shadow: 0 0 calc(var(--lamp, 0) * 9px) calc(var(--lamp, 0) * 3px) var(--ax-glow);
+}
+.arch-lamp::before { content: "fsync"; position: absolute; left: calc(100% + 7px); top: 50%; transform: translateY(-50%); font: 600 12px/1 var(--mono); color: var(--ax-ink-2); }
+/* the overlay arch.js draws on: lines, pins and pads under the labels, packets over them */
+.arch-fig { display: none; position: absolute; left: 0; top: 0; cursor: pointer; }
+.arch-fig:focus-visible { outline-offset: 4px; }
+.arch-fig svg { display: block; overflow: visible; position: absolute; left: 0; top: 0; }
+.arch-fig svg.ax-over { z-index: 2; }
+.arch-wrap.live .arch-fig { display: block; }
+.arch-wrap.live .arch-row::before, .arch-wrap.live .arch-row::after, .arch-wrap.live .arch-k::before, .arch-wrap.live .arch-k::after { display: none; }
+.ax-lane { fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.ax-q .ax-lane { stroke: var(--ax-q); }
+.ax-c .ax-lane { stroke: var(--ax-cl); }
+.ax-q .ax-arw, .ax-q .ax-pad { fill: var(--ax-q); }
+.ax-c .ax-arw, .ax-c .ax-pad { fill: var(--ax-cl); }
+.ax-arw { stroke: none; }
+.ax-pad { transition: fill .45s ease; }
+.ax-pad.on { fill: var(--ax-flow); }
+.ax-flow { fill: none; stroke: var(--ax-flow); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2 5; }
+.ax-pin .r { fill: var(--ax-side); stroke: var(--ax-edge); stroke-width: .6; }
+.ax-pin .w { fill: var(--ax-top); stroke: var(--ax-edge); stroke-width: .6; }
+.ax-tok path { stroke: var(--ax-tok-edge); stroke-width: .6; stroke-linejoin: round; }
+.ax-tok .t { fill: var(--ax-tok-top); }
+.ax-tok .h { fill: var(--ax-hdr); }
+.ax-tok .b { fill: var(--ax-body); }
+.ax-tok[data-k="2"] .b, .ax-tok[data-k="4"] .b { fill: var(--ax-body-2); }
+.ax-tok text { font: 600 9.5px/1 var(--mono); }
+.ax-tok .th { fill: #ffffff; }
+.ax-tok .tb { fill: var(--ax-hdr); }
+:root[data-theme="dark"] .arch-wrap {
+  --ax-top: #24508c; --ax-front: #1a3e72; --ax-side: #0e2a55; --ax-edge: #5a8acb;
+  --ax-ink: #E3F2FD; --ax-ink-2: #90CAF9;
+  --ax-shadow: 7px 10px 16px -7px rgba(0, 0, 0, .6), 2px 3px 6px -2px rgba(0, 0, 0, .3);
+  --ax-lit-top: #2196F3; --ax-lit-edge: #90CAF9;
+  --ax-plate-top: #0f2a54; --ax-plate-front: #0b2249; --ax-plate-side: #07183a; --ax-screw: #24508c;
+  --ax-q: #90CAF9; --ax-c: #BBDEFB; --ax-cl: #2196F3; --ax-flow: #E3F2FD;
+  --ax-hdr: #2196F3; --ax-body: #12305f; --ax-body-2: #1565C0; --ax-tok-top: #1d4a86; --ax-tok-edge: #90CAF9;
+  --ax-bezel: #07183a; --ax-led: #1d4f8f; --ax-lamp: #E3F2FD; --ax-glow: rgba(144, 202, 249, .7);
+}
+:root[data-theme="dark"] .arch-plate { box-shadow: 8px 12px 16px -8px rgba(0, 0, 0, .55); }
+:root[data-theme="dark"] .ax-tok .tb { fill: #E3F2FD; }
+:root[data-theme="dark"] .arch-log { --ax-top: #2a5a9a; --ax-front: #1d4a86; --ax-side: #143a6e; --ax-edge: #90CAF9; }
+:root[data-theme="dark"] .arch-files { --ax-front: #163667; }
+:root[data-theme="dark"] .arch-trait { --ax-top: #2196F3; --ax-front: #0D47A1; --ax-side: #0b2550; --ax-edge: #90CAF9; --ax-ink: #ffffff; --ax-ink-2: #BBDEFB; --ax-lit-top: #90CAF9; --ax-lit-edge: #E3F2FD; }
 
 /* ---------- reference tables: flags, measurements ---------- */
 
@@ -965,7 +1076,10 @@ tbody tr:hover td { background: var(--raised); }
   .sec-head, .ref-row, .arch-row, .chart-row { grid-template-columns: minmax(0, 1fr); }
   .head-k, .sec-head > .lede, .head-t, .ref-row dt, .ref-row dd, .arch-k, .arch-row > p, .chart-k, .chart-t { grid-column: 1 / -1; }
   .ref-row { row-gap: 2px; }
-  .arch-k { padding: 0; }
+  .arch-wrap { --sx: 7px; --sy: 8px; }
+  .arch-k { padding: 0 0 0 var(--sx); }
+  .arch-wrap.live .arch-fig { display: none; }
+  .arch-plate { display: none; }
   .arch-row { padding: 12px 0 0; }
   .arch-row > p { padding: 8px 0 12px; }
   .arch-trait > p { padding-bottom: 12px; }
