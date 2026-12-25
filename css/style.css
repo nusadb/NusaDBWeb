@@ -526,7 +526,7 @@ html.js .wp-steps li.on b { color: var(--heading); }
    columns 1 to 5 beside the step list, two columns in 6 to 12. All seven
    titles and sentences sit in one grid cell, so the block is as tall as
    the tallest and the page never jumps; only the active one is visible. */
-.wpfig.center .wp-stage { grid-column: 1 / -1; aspect-ratio: 738 / 278; }
+.wpfig.center .wp-stage { grid-column: 1 / -1; aspect-ratio: 756 / 273; }
 .wpfig.center .wp-side { grid-column: 1 / -1; align-self: start; padding: 28px 0 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
 .wpfig.center .wp-now { grid-column: 1 / span 5; min-width: 0; }
 .wpfig.center .wp-steps { grid-column: 6 / -1; min-width: 0; }

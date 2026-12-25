@@ -14,7 +14,7 @@
   var stage = fig.querySelector("[data-src]");
   function fallback() {
     if (stage.querySelector("svg, img")) return;
-    var img = new Image(600, 226);
+    var img = new Image(600, 217);
     img.src = stage.getAttribute("data-src");
     img.alt = fig.getAttribute("data-alt") || "";
     stage.appendChild(img);
@@ -61,7 +61,7 @@ function translateAlong(projection, by) {
     return `translate(${fine(x)} ${fine(y)})`;
 }
 
-const GEO = {"P":{"origin":[403.66111554427965,18.816032887975368],"scale":0.7813598276977681,"azimuth":90,"elevation":45},"WIDTH":760,"HEIGHT":280,"CROPS":{"rec":[190.75,1,231.32,201.15],"lz4":[199.15,1,231.32,201.15],"keys":[498.52,19.16,231.32,201.15],"seal":[152.1,43.62,231.32,201.15],"frame":[125.22,77.85,231.32,201.15],"append":[414.69,77.85,231.32,201.15],"walL":[66.41,77.85,231.32,201.15],"walM":[313.22,77.85,231.32,201.15],"walR":[511.57,77.85,231.32,201.15]},"EXTENT":[11.17,1,737.66,278],"PROBE":[[-357.2,340,5],[-327.76,340,5],[-216.24,340,5],[-174.08,340,5],[-70.04000000000002,340,5],[36.71999999999997,340,5],[78.87999999999997,340,5],[188.35999999999996,340,5],[230.51999999999995,340,5]],"LINKS":{"a2lz":[[0,24.05,5.5],[0,50.6,11]],"lz2b":[[0,74.05,5.5],[0,100.6,11]],"mk2key":[[228,162,11],[201.6,162,11]],"key2seal":[[106,162,11],[79.6,162,11]],"b2seal":[[0,124.05,5.5],[0,150.6,11]],"seal2c":[[0,174.05,5.5],[0,200.6,11]],"c2d":[[0,224.05,5.5],[0,250.6,11]],"d2wal":[[128.17999999999995,274.05,5.5],[128.17999999999995,300.6,11]]}};
+const GEO = {"P":{"origin":[391.1364404129977,203.82019597578523],"scale":1.0347134544608827,"azimuth":100,"elevation":35},"WIDTH":760,"HEIGHT":330,"CROPS":{"rec":[75.67,48.89,290.41,252.53],"lz4":[179.24,49.68,289.5,251.74],"keys":[240.89,70.32,265.54,230.91],"seal":[319.51,39.41,301.32,262.01],"frame":[432.91,51.26,287.68,250.16],"append":[364.85,28.57,305.41,265.57],"walL":[97.23,28.57,292,253.91],"walM":[312.17,28.57,292,253.91],"walR":[405.02,28.57,292,253.91]},"EXTENT":[2,28.57,756,272.85],"PROBE":[[-212,0,0],[-155.92000000000002,0,0],[-106.2,0,0],[-58.9,0,0],[9.300000000000004,0,0],[57.480000000000004,0,0],[106.54,0,0],[155.60000000000002,0,0],[184.20000000000002,0,0]],"LINKS":{"d2wal":[[146,7.6,0],[146,-52,0],[106.54,-52,0],[106.54,-61.6,0]],"mk2key":[[-20.6,-36,0],[2.6,-36,0]],"key2seal":[[38,-23.6,0],[38,5.6,0]],"seal2c":[[80.6,21,0],[137.6,21,0]],"lz2b":[[-55.4,21,0],[-4.4,21,0]],"a2lz":[[-157.4,21,0],[-106.4,21,0]]},"PATH":[[-132,21,0],[-125.8,21,0],[-36.95,21,0],[-30,21,0],[-23.05,21,0],[103.25,21,0],[109,21,0],[219.75,21,3.5]],"PK_W":[36.6,35.1,43.5],"HEAD_Y":-95};
 // Log records, as one pure timeline. Every pose the page draws and every word it prints comes from
 // stateAt(t) and the tables below. Inlined into the page with "export " stripped.
 //
@@ -163,7 +163,7 @@ const STARTS = (() => {
 })();
 const LOOP = STARTS[STARTS.length - 1] + PHASES[PHASES.length - 1][1];
 const PH = Object.fromEntries(PHASES.map(([name], i) => [name, i]).reverse());
-const LINK_KEYS = ["a2lz", "lz2b", "mk2key", "key2seal", "b2seal", "seal2c", "c2d", "d2wal"];
+const LINK_KEYS = ["a2lz", "lz2b", "mk2key", "key2seal", "seal2c", "d2wal"];
 
 const clamp = (v) => Math.max(0, Math.min(1, v));
 const ease = (v) => {
@@ -186,6 +186,10 @@ function walk(u, n) {
 }
 
 // The whole picture at time t. Opacities and progress values are 0..1.
+// The record's bytes travel as one packet along the board: pk.at is a float index into the drawing's
+// stops (GEO.PATH: 0 in front of the engine, 1 at the lz4 chip's input, 2 at its output, 3 between the
+// chips, 4 and 5 at the cipher chip, 6 before the frame tray, 7 on the tray), pk.v which form it has
+// (0 record 122 B, 1 lz4 body 117 B, 2 sealed body 145 B), pk.show its opacity.
 function stateAt(time) {
   const t = ((time % LOOP) + LOOP) % LOOP;
   const i = phaseAt(t);
@@ -194,7 +198,8 @@ function stateAt(time) {
   const now = (name) => i === PH[name];
   const s = {
     t, i, u, step: PHASES[i][3], fade: 1,
-    rowA: [0, 0, 0, 0, 0], rowB: 0, rowC: 0, rowD: 0, dh: [0, 0, 0], bracket: 0,
+    card: [0, 0, 0, 0], body: 0, dh: [0, 0, 0], bracket: 0,
+    pk: { show: 0, at: 0, v: 0 },
     draw: Object.fromEntries(LINK_KEYS.map((key) => [key, 0])),
     flow: {},
     hit: { lz4: 0, seal: 0, key: 0, master: 0, crc: 0, fsync: 0 },
@@ -203,20 +208,25 @@ function stateAt(time) {
     probe: { show: 0, at: -0.6 },
   };
   const dr = s.draw;
+  const pk = s.pk;
+  const lerp = (a, b, f) => a + (b - a) * f;
 
-  // 1: the record's cells rise in byte order
-  if (now("record")) s.rowA = s.rowA.map((_, n) => span(u, 0.08 + n * 0.12, 0.3 + n * 0.12));
-  else if (done("record")) s.rowA = [1, 1, 1, 1, 1];
+  // 1: the engine writes the put record on its card, field by field; the packet comes out in front
+  if (now("record")) {
+    s.card = s.card.map((_, n) => span(u, 0.08 + n * 0.13, 0.3 + n * 0.13));
+    Object.assign(pk, { show: span(u, 0.74, 0.92), at: 0, v: 0 });
+  } else if (done("record")) s.card = [1, 1, 1, 1];
 
   // 2: into lz4 and out as the body
   if (now("lz4")) {
-    dr.a2lz = span(u, 0.05, 0.32);
-    s.hit.lz4 = pulse(u, 0.3, 0.72);
-    dr.lz2b = span(u, 0.5, 0.72);
-    s.rowB = span(u, 0.66, 0.9);
-    s.flow.a2lz = u < 0.62 ? 1 : 0;
+    dr.a2lz = span(u, 0.02, 0.22);
+    s.flow.a2lz = u < 0.5 ? 1 : 0;
+    s.hit.lz4 = pulse(u, 0.34, 0.7);
+    dr.lz2b = span(u, 0.5, 0.7);
     s.flow.lz2b = u > 0.5 ? 1 : 0;
-  } else if (done("lz4")) Object.assign(dr, { a2lz: 1, lz2b: 1 }), (s.rowB = 1);
+    if (u < 0.4) Object.assign(pk, { v: 0, at: span(u, 0.12, 0.3), show: 1 - span(u, 0.3, 0.38) });
+    else Object.assign(pk, { v: 1, at: lerp(2, 3, span(u, 0.66, 0.9)), show: span(u, 0.6, 0.68) });
+  } else if (done("lz4")) Object.assign(dr, { a2lz: 1, lz2b: 1 });
 
   // 3: the data key is unsealed with the master key, then the body is sealed under it
   if (now("unseal")) {
@@ -224,28 +234,29 @@ function stateAt(time) {
     dr.mk2key = span(u, 0.2, 0.55);
     s.hit.key = pulse(u, 0.5, 0.96);
     s.flow.mk2key = u > 0.2 ? 1 : 0;
+    Object.assign(pk, { v: 1, at: 3, show: 1 });
   } else if (done("unseal")) dr.mk2key = 1;
   if (now("seal")) {
-    dr.b2seal = span(u, 0.04, 0.28);
     dr.key2seal = span(u, 0.04, 0.28);
+    s.flow.key2seal = u < 0.6 ? 1 : 0;
+    s.flow.lz2b = u < 0.3 ? 1 : 0;
     s.hit.seal = pulse(u, 0.26, 0.7);
     s.hit.key = pulse(u, 0, 0.6);
     dr.seal2c = span(u, 0.5, 0.72);
-    s.rowC = span(u, 0.66, 0.9);
-    s.flow.b2seal = u < 0.6 ? 1 : 0;
-    s.flow.key2seal = u < 0.6 ? 1 : 0;
     s.flow.seal2c = u > 0.5 ? 1 : 0;
-  } else if (done("seal")) Object.assign(dr, { b2seal: 1, key2seal: 1, seal2c: 1 }), (s.rowC = 1);
+    if (u < 0.4) Object.assign(pk, { v: 1, at: lerp(3, 4, span(u, 0.04, 0.26)), show: 1 - span(u, 0.26, 0.34) });
+    else Object.assign(pk, { v: 2, at: lerp(5, 6, span(u, 0.66, 0.9)), show: span(u, 0.6, 0.68) });
+  } else if (done("seal")) Object.assign(dr, { key2seal: 1, seal2c: 1 });
 
-  // 4: the body goes into a frame; lsn and len are written, the crc is taken over all of it
+  // 4: the body lands on the frame tray; lsn and len drop on, the crc is taken over all of it
   if (now("frame")) {
-    dr.c2d = span(u, 0.03, 0.22);
-    s.flow.c2d = u < 0.5 ? 1 : 0;
-    s.rowD = span(u, 0.18, 0.36);
+    s.flow.seal2c = u < 0.24 ? 1 : 0;
+    Object.assign(pk, { v: 2, at: lerp(6, 7, span(u, 0.02, 0.2)), show: 1 - span(u, 0.22, 0.27) });
+    s.body = span(u, 0.2, 0.25);
     s.dh = [span(u, 0.32, 0.44), span(u, 0.42, 0.54), span(u, 0.78, 0.9)];
     s.bracket = span(u, 0.54, 0.7);
     s.hit.crc = pulse(u, 0.56, 0.98);
-  } else if (done("frame")) Object.assign(dr, { c2d: 1 }), (s.rowD = 1), (s.dh = [1, 1, 1]), (s.bracket = 1);
+  } else if (done("frame")) (s.body = 1), (s.dh = [1, 1, 1]), (s.bracket = 1);
 
   // 5: appended with the commit record in one write, then fsync
   if (now("append")) {
@@ -304,7 +315,7 @@ function stateAt(time) {
   if (now("reset")) {
     s.fade = 1 - ease(u / 0.5);
     if (u >= 0.5) {
-      Object.assign(s, { fade: 1, rowA: [0, 0, 0, 0, 0], rowB: 0, rowC: 0, rowD: 0, dh: [0, 0, 0], bracket: 0, frames: [1, 1, 1, 1, 1, 0, 0, 0], miss: 0, cut: 0, on: Array(8).fill(0), x: Array(8).fill(0) });
+      Object.assign(s, { fade: 1, card: [0, 0, 0, 0], body: 0, dh: [0, 0, 0], bracket: 0, frames: [1, 1, 1, 1, 1, 0, 0, 0], miss: 0, cut: 0, on: Array(8).fill(0), x: Array(8).fill(0) });
       LINK_KEYS.forEach((key) => (dr[key] = 0));
     }
   }
@@ -367,8 +378,9 @@ const still = matchMedia("(prefers-reduced-motion: reduce)");
 const narrow = matchMedia("(max-width: 640px)");
 
 const byData = (name) => Object.fromEntries(qa(`[data-${name}]`).map((el) => [el.dataset[name], el]));
-const rowsEl = byData("row");
-const cellsA = qa("[data-rowa]");
+const cardLines = qa("[data-card]");
+const packets = qa("[data-pk]");
+const body = q("[data-body]");
 const dh = byData("dh");
 const hits = byData("hit");
 const frames = byData("fr");
@@ -443,6 +455,14 @@ function drawLink(d, f, active, time) {
   }
   show(d.fhead, a * ease((v - 0.94) / 0.06));
 }
+// the packet's position: a float index into its stops
+function pathAt(f) {
+  const pts = GEO.PATH;
+  const x = Math.max(0, Math.min(pts.length - 1, f));
+  const n = Math.min(pts.length - 2, Math.floor(x));
+  const u = x - n;
+  return pts[n].map((v, j) => v + (pts[n + 1][j] - v) * u);
+}
 // the reader's position: a float index into its stops (-1 is where it enters)
 function probeAt(f) {
   const pts = GEO.PROBE;
@@ -476,21 +496,32 @@ function draw(time) {
   const s = stateAt(time);
   const fade = s.fade;
 
-  // the record's forms
-  show(rowsEl.A, s.rowA[0] * fade);
-  cellsA.forEach((el, n) => riseIn(el, s.rowA[n] * fade, 6));
-  riseIn(rowsEl.B, s.rowB * fade);
-  riseIn(rowsEl.C, s.rowC * fade);
-  riseIn(rowsEl.D, s.rowD * fade);
-  ["lsn", "len", "crc"].forEach((key, n) => riseIn(dh[key], s.dh[n] * fade, 6));
+  // the record: written on its card, then one packet riding the traces, then the frame on the tray
+  cardLines.forEach((el, n) => show(el, s.card[n] * fade));
+  const pt = pathAt(s.pk.at);
+  packets.forEach((el, v) => {
+    const a = v === s.pk.v ? s.pk.show * fade : 0;
+    show(el, a);
+    if (a > 0) move(el, pt);
+  });
+  show(body, s.body * fade);
+  ["lsn", "len", "crc"].forEach((key, n) => riseIn(dh[key], s.dh[n] * fade, 14));
   show(bracket, s.bracket * fade);
 
   // links: drawn in once, dim afterwards, a dash flowing while active
   links.forEach((d) => drawLink(d, s.draw[d.key] * (d.key in s.draw ? 1 : 0), (s.flow[d.key] || 0) * fade, time));
-  Object.entries(s.hit).forEach(([key, a]) => show(hits[key], a * fade));
+  Object.entries(s.hit).forEach(([key, a]) => {
+    show(hits[key], a * fade);
+    show(hits[`${key}f`], a * fade);
+  });
+  fig.style.setProperty("--nb-lamp", String(fix(s.hit.fsync * fade)));
 
   // btree.wal: appended frames drop in, the torn one appears and is cut away
-  [5, 6].forEach((n) => riseIn(frames[n], s.frames[n] * fade, 10));
+  // appended frames slide on at the right end of the file
+  [5, 6].forEach((n) => {
+    show(frames[n], Math.min(1, s.frames[n] * 1.6 * fade));
+    move(frames[n], [14 * (1 - ease(s.frames[n])), 0, 5 * (1 - ease(s.frames[n]))]);
+  });
   show(frames[7], s.frames[7] * fade);
   move(frames[7], [0, 0, s.cut > 0 ? 8 * ease(s.cut) : 6 * (1 - ease(s.frames[7]))]);
   show(miss, s.miss * fade);
