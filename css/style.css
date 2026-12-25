@@ -549,9 +549,23 @@ html.js .wpfig.center .wp-steps li p { display: none; }
 .ref-rows { margin: 0; }
 .ref-rows + .ref-grp { margin-top: 32px; }
 .ref-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding: 11px 0; border-bottom: 1px solid var(--line); }
-/* The section rule below closes the list; a line under the last row would
-   stack on it and read as an empty row. */
-.ref > .ref-rows:last-child > .ref-row:last-child { border-bottom: 0; }
+/* Where it fits: the two groups side by side, each row a name over its
+   answer. The section rule below closes both lists, so the last rows carry
+   no line of their own. */
+.fit { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+.fit-col { grid-column: 1 / span 6; }
+.fit-col.later { grid-column: 7 / -1; }
+.fit .ref-grp { font: 650 18px/1.35 var(--sans); color: var(--heading); padding: 14px 0 12px; border-top: 2px solid var(--navy); border-bottom: 1px solid var(--line); }
+:root[data-theme="dark"] .fit .ref-grp { border-top-color: var(--light); }
+.fit .later .ref-grp, :root[data-theme="dark"] .fit .later .ref-grp { border-top-color: var(--line-3); }
+.fit .ref-row { display: block; padding: 14px 0 15px; }
+.fit .ref-row dt { margin: 0 0 3px; }
+.fit .ref-row:last-child { border-bottom: 0; }
+.fit code { white-space: nowrap; }
+@media (max-width: 900px) {
+  .fit-col, .fit-col.later { grid-column: 1 / -1; }
+  .fit-col.later { margin-top: 36px; }
+}
 .ref-row dt { grid-column: 1 / span 4; font: 600 15.5px/1.55 var(--sans); color: var(--ink); }
 .ref-row dd { grid-column: 5 / -1; margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
 
