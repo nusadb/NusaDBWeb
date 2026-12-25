@@ -328,9 +328,20 @@
     if (window.ResizeObserver) new ResizeObserver(() => { layout(); draw(clock); }).observe(wrap);
     else window.addEventListener("resize", () => { layout(); draw(clock); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); draw(clock); });
+    // Off screen nothing is drawn, but the clock keeps wall time while the loop plays: back in
+    // view, the packets are where they would have been had they kept running.
+    let hiddenAt = 0;
     new IntersectionObserver((entries) => {
-      visible = entries[entries.length - 1].isIntersecting;
-      if (visible) run();
+      const seen = entries[entries.length - 1].isIntersecting;
+      if (seen === visible) return;
+      visible = seen;
+      if (!visible) {
+        hiddenAt = performance.now();
+        return;
+      }
+      if (hiddenAt && playing) clock += (performance.now() - hiddenAt) / 1000;
+      hiddenAt = 0;
+      run();
     }, { rootMargin: "120px 0px" }).observe(wrap);
     fig.addEventListener("click", toggle);
     // on a phone the overlay is hidden; a tap on a slab pauses there
