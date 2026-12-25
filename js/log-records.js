@@ -9,9 +9,13 @@
    sources (model + live layer); edit those, not this file. */
 (function () {
   "use strict";
-  var fig = document.getElementById("lrfig");
-  if (!fig || !window.fetch || !("IntersectionObserver" in window)) return;
+  if (!window.fetch || !("IntersectionObserver" in window)) return;
+  // the home figure (#lrfig) and any docs figure frame marked data-anim="log-records"
+  document.querySelectorAll('#lrfig, [data-anim="log-records"]').forEach(setup);
+
+  function setup(fig) {
   var stage = fig.querySelector("[data-src]");
+  if (!stage) return;
   function fallback() {
     if (stage.querySelector("svg, img")) return;
     var img = new Image(600, 202);
@@ -542,14 +546,14 @@ function draw(time) {
   const text = readoutAt(time);
   if (text !== lastText) {
     lastText = text;
-    readout.textContent = text;
+    if (readout) readout.textContent = text;
   }
   if (s.step !== lastStep) {
     lastStep = s.step;
     svg.dataset.act = STEPS[s.step].act.join(" ");
     stepItems.forEach((li, n) => li.classList.toggle("on", n === s.step));
     sayItems.forEach((el, n) => el.classList.toggle("on", n === s.step));
-    if (fig.contains(document.activeElement)) liveRegion.textContent = stepWords(s.step);
+    if (liveRegion && fig.contains(document.activeElement)) liveRegion.textContent = stepWords(s.step);
   }
   return s.step;
 }
@@ -626,7 +630,7 @@ stage.addEventListener("keydown", (event) => {
   }
 });
 stage.addEventListener("focus", () => {
-  liveRegion.textContent = stepWords(lastStep < 0 ? 0 : lastStep);
+  if (liveRegion) liveRegion.textContent = stepWords(lastStep < 0 ? 0 : lastStep);
 });
 still.addEventListener?.("change", () => {
   playing = !still.matches;
@@ -642,5 +646,6 @@ draw(clock);
 follow(clock, 0, true);
 
 
+  }
   }
 })();

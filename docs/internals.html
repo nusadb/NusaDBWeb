@@ -24,7 +24,7 @@
 <meta name="twitter:description" content="How NusaDB stores a row: the layers, the 8 KiB B-link page layout, versions and visibility, the log frame, checkpoints over immutable segments, the page cache, recovery and encryption at rest." />
 <meta name="twitter:image" content="https://nusadb.com/img/og-nusadb.png" />
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("nusadb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
-<link rel="stylesheet" href="../css/style.css?v=20261249" />
+<link rel="stylesheet" href="../css/style.css?v=20261252" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"NusaDB","item":"https://nusadb.com/"},{"@type":"ListItem","position":2,"name":"Documentation","item":"https://nusadb.com/docs/"},{"@type":"ListItem","position":3,"name":"How it works","item":"https://nusadb.com/docs/internals.html"}]}</script>
 </head>
 <body>
@@ -96,33 +96,27 @@
         named by id rather than by a borrowed handle, which keeps statements such as
         <code>INSERT ... SELECT</code> simple to express.
       </p>
-      <figure class="fig fig-narrow" aria-labelledby="fig5-cap">
-          <div class="fig-frame">
-            <div class="fig-head"><span><b>Fig. 5</b> &nbsp;Crates by layer</span></div>
-<svg viewBox="0 0 520 600" role="img" aria-label="Seven stacked layers from client to files, each with its crate: nusadb-cli and drivers, nusadb-wire, nusadb-sql, transactions and storage in nusadb-btree, the log codec in nusadb-wal, and the data directory files. A query travels down to the storage engine; a commit travels on to the log and returns after fsync.">
-  <defs>
-    <marker id="ah5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow-brand"/></marker>
-    <marker id="ah5s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow-sig"/></marker>
-  </defs>
-  <g>
-    <rect class="d-box" x="80" y="24" width="340" height="62"/><text class="d-txt-b" x="96" y="50">Client</text><text class="d-txt-2" x="96" y="70">nusadb-cli · 8 drivers · C API</text>
-    <rect class="d-box" x="80" y="104" width="340" height="62"/><text class="d-txt-b" x="96" y="130">Protocol</text><text class="d-txt-2" x="96" y="150">nusadb-wire · TLS 1.3 · SCRAM</text>
-    <rect class="d-box" x="80" y="184" width="340" height="62"/><text class="d-txt-b" x="96" y="210">SQL engine</text><text class="d-txt-2" x="96" y="230">nusadb-sql · parse, plan, execute</text>
-    <rect class="d-box-brand" x="80" y="264" width="340" height="18"/><text class="d-txt-brand" x="96" y="277">StorageEngine trait (nusadb-core)</text>
-    <rect class="d-box" x="80" y="292" width="340" height="62"/><text class="d-txt-b" x="96" y="318">Transactions</text><text class="d-txt-2" x="96" y="338">nusadb-btree · MVCC, SSI</text>
-    <rect class="d-box" x="80" y="372" width="340" height="62"/><text class="d-txt-b" x="96" y="398">Storage</text><text class="d-txt-2" x="96" y="418">nusadb-btree · B-link tree, cache</text>
-    <rect class="d-box-sig" x="80" y="452" width="340" height="62"/><text class="d-txt-b" x="96" y="478">Log</text><text class="d-txt-2" x="96" y="498">nusadb-wal · CRC32, lz4, AEAD</text>
-    <rect class="d-box-2" x="80" y="532" width="340" height="52"/><text class="d-txt-b" x="96" y="554">Files</text><text class="d-txt-2" x="96" y="572">base/&lt;db&gt;/ · global/</text>
-  </g>
-  <path class="d-line-brand" d="M48 40 L 48 396" marker-end="url(#ah5)"/>
-  <text class="d-txt-brand" x="40" y="220" transform="rotate(-90 40 220)" text-anchor="middle">query</text>
-  <path class="d-line-sig" d="M452 320 L 452 470" marker-end="url(#ah5s)"/>
-  <path class="d-line-sig" d="M466 470 L 466 52" marker-end="url(#ah5s)"/>
-  <text class="d-txt-sig" x="486" y="300" transform="rotate(90 486 300)" text-anchor="middle">COMMIT · fsync · ok</text>
-</svg>
+      <!-- Fig. 1 is the home page's layer stack (css/style.css .arch-*, js/arch.js),
+           slabs only: the table under it says what each layer does. -->
+      <figure class="fig fig-narrow fig-live" aria-labelledby="fig1-cap">
+        <div class="fig-frame">
+          <div class="fig-head"><span><b>Fig. 1</b> &nbsp;Crates by layer</span></div>
+          <div class="arch-wrap arch-docs">
+            <ol class="arch">
+              <li class="arch-row q-start cu-end cd-start"><div class="arch-k"><div class="arch-box"><span class="arch-n">L1</span><b>Client</b><code>nusadb-cli and drivers</code></div></div></li>
+              <li class="arch-row q cu cd"><div class="arch-k"><div class="arch-box"><span class="arch-n">L2</span><b>Protocol</b><code>nusadb-wire</code></div><span class="arch-lbl lbl-c" aria-hidden="true">COMMIT, fsync, ok</span></div></li>
+              <li class="arch-row q cu cd"><div class="arch-k"><div class="arch-box"><span class="arch-n">L3</span><b>SQL engine</b><code>nusadb-sql</code></div><span class="arch-lbl lbl-q" aria-hidden="true">query</span></div></li>
+              <li class="arch-row arch-trait q cu cd"><div class="arch-k"><div class="arch-box"><b>StorageEngine trait</b><code>nusadb-core</code></div></div></li>
+              <li class="arch-row q cu cd"><div class="arch-k"><div class="arch-box"><span class="arch-n">L4</span><b>Transactions</b><code>nusadb-btree</code></div></div></li>
+              <li class="arch-row q-end cu cd"><div class="arch-k"><div class="arch-box"><span class="arch-n">L5</span><b>Storage</b><code>nusadb-btree</code></div></div></li>
+              <li class="arch-row arch-log cu-start cd-end"><div class="arch-k"><div class="arch-box"><span class="arch-n">L6</span><b>Log</b><code>nusadb-wal</code><i class="arch-lamp" aria-hidden="true"></i></div></div></li>
+              <li class="arch-row arch-files"><div class="arch-k"><div class="arch-box"><span class="arch-n">L7</span><b>Files</b><code>base/&lt;db&gt;/ and global/</code><i class="arch-plate" aria-hidden="true"></i></div></div></li>
+            </ol>
+            <div class="arch-fig" data-arch></div>
           </div>
-          <figcaption id="fig5-cap"><b>Fig. 5</b>Crate names as they appear in the source tree. Rows travel as opaque bytes across the trait; the SQL layer owns their encoding.</figcaption>
-        </figure>
+        </div>
+        <figcaption id="fig1-cap"><b>Fig. 1</b>Crate names as they appear in the source tree. The left line is a query going down to the storage engine and its rows coming back up. The right lines are a <code>COMMIT</code> going on to the log, and the ok that returns to the client only after <code>fsync</code>. Rows cross the trait as opaque bytes; the SQL layer owns their encoding.</figcaption>
+      </figure>
       <div class="table-scroll">
         <table>
           <thead><tr><th>Layer</th><th>Crate</th><th>Responsibility</th></tr></thead>
@@ -192,6 +186,14 @@
         published and freed only when no reader can still hold the stub, so a reader that takes no
         latch never sees a torn value. The largest row is 32 MiB.
       </p>
+      <figure class="fig fig-live" data-anim="storage" aria-labelledby="fig3-cap" data-alt="One table's clustered B-link tree drawn as its 8192-byte pages lying in the page cache on three steps: root page 564 at the top, interior pages 3 and 563 below it, and leaf pages 1179 and 1180 in front, joined left to right by right_link arrows. Each page shows its header fields (right_link, high_key, count) on its front face and its entries as cells on its top, as wide as their bytes, with the empty rest of the top as free space. Pointers run from each separator cell down to its child, and the entry of row 7345 is open as row_id, len, xmin, xmax, undo and the tuple. At the back right the undo arena holds older versions in numbered slots.">
+        <div class="fig-frame">
+          <div class="fig-head"><span><b>Fig. 3</b> &nbsp;One table&rsquo;s B-link tree in the page cache</span><span data-readout>row 7345: len 790, xmin 880, xmax 0</span></div>
+          <div class="fig-stage" data-src="../figures/storage.svg?v=20261252"><noscript><img src="../figures/storage.svg?v=20261252" width="600" height="368" alt="One table's clustered B-link tree drawn as its 8192-byte pages lying in the page cache on three steps: root page 564 at the top, interior pages 3 and 563 below it, and leaf pages 1179 and 1180 in front, joined left to right by right_link arrows. Each page shows its header fields (right_link, high_key, count) on its front face and its entries as cells on its top, as wide as their bytes, with the empty rest of the top as free space. Pointers run from each separator cell down to its child, and the entry of row 7345 is open as row_id, len, xmin, xmax, undo and the tuple. At the back right the undo arena holds older versions in numbered slots." /></noscript></div>
+        </div>
+        <figcaption id="fig3-cap"><b>Fig. 3</b>The pages of one table: root page 564, interior pages 3 and 563, leaf pages 1179 and 1180. The loop runs a lookup, two inserts that fill the last leaf, a split that a reader crosses by the right link, an update that parks the old version in the undo arena, a delete and its purge, and a 16,000-byte row that goes to an overflow chain behind a 46-byte stub. Page, row and transaction numbers are illustrative.</figcaption>
+        <p class="sr" aria-live="polite" data-live></p>
+      </figure>
       <p>
         Primary-key and secondary indexes are B+trees in pages as well, with a map from row to key.
         Only index entries larger than about 2 KB are kept in memory instead.
@@ -205,9 +207,9 @@
         header and tuple into the undo arena and installs the new version in the leaf. A
         <code>DELETE</code> stamps <code>xmax</code> in place.
       </p>
-      <figure class="fig fig-narrow" aria-labelledby="fig3-cap">
+      <figure class="fig fig-narrow" aria-labelledby="fig4-cap">
           <div class="fig-frame">
-            <div class="fig-head"><span><b>Fig. 3</b> &nbsp;Two readers, one row</span></div>
+            <div class="fig-head"><span><b>Fig. 4</b> &nbsp;Two readers, one row</span></div>
 <svg viewBox="0 0 560 330" role="img" aria-label="Diagram: the leaf holds version xmin 42 with qty 15 and an undo pointer to arena slot 19, which holds version xmin 17 with qty 10. A reader whose snapshot predates the commit of transaction 42 follows the pointer and reads qty 10; a later reader reads qty 15 from the leaf.">
   <defs>
     <marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow"/></marker>
@@ -234,7 +236,7 @@
   <text class="d-txt-3" x="24" y="302">holds it back</text>
 </svg>
           </div>
-          <figcaption id="fig3-cap"><b>Fig. 3</b>A plain <code>SELECT</code> takes no locks and never waits for a writer. Write conflicts do not wait either: a second writer on a locked row gets <code>40001</code> at once, so deadlocks cannot form.</figcaption>
+          <figcaption id="fig4-cap"><b>Fig. 4</b>A plain <code>SELECT</code> takes no locks and never waits for a writer. Write conflicts do not wait either: a second writer on a locked row gets <code>40001</code> at once, so deadlocks cannot form.</figcaption>
         </figure>
       <p>
         A reader takes a read view when its snapshot begins. If it cannot see the creator of the leaf
@@ -259,9 +261,9 @@
         an insert, an update, a delete, a commit, a schema change, a sequence step, a prepared
         transaction. A row operation is keyed by tag, transaction, table and row id.
       </p>
-      <figure class="fig" aria-labelledby="fig4-cap">
+      <figure class="fig" aria-labelledby="fig5-cap">
         <div class="fig-frame">
-          <div class="fig-head"><span><b>Fig. 4</b> &nbsp;Log frame</span><span>btree.wal</span></div>
+          <div class="fig-head"><span><b>Fig. 5</b> &nbsp;Log frame</span><span>btree.wal</span></div>
           <div class="fig-scroll">
 <svg viewBox="0 0 1200 300" role="img" aria-label="Diagram of a log frame: lsn u64 at byte 0, len u32 at 8, crc32 at 12, body from 16. The CRC covers lsn, len and body. The body is a kind byte followed by the payload, stored as is up to 64 bytes and lz4-compressed above that. With encryption the body is a 12-byte nonce, AES-256-GCM-SIV ciphertext and a 16-byte tag, and the CRC is taken over the sealed bytes.">
   <text class="d-txt-3" x="40" y="36">0</text><text class="d-txt-3" x="280" y="36">8</text><text class="d-txt-3" x="420" y="36">12</text><text class="d-txt-3" x="560" y="36">16</text>
@@ -284,7 +286,7 @@
 </svg>
           </div>
         </div>
-        <figcaption id="fig4-cap"><b>Fig. 4</b>Compress, then encrypt, then checksum. With encryption on, a torn tail is still recognised without the key, and a frame whose CRC is intact but whose tag fails cannot come from a crash, so recovery refuses the log at that point instead of truncating it.</figcaption>
+        <figcaption id="fig5-cap"><b>Fig. 5</b>Compress, then encrypt, then checksum. With encryption on, a torn tail is still recognised without the key, and a frame whose CRC is intact but whose tag fails cannot come from a crash, so recovery refuses the log at that point instead of truncating it.</figcaption>
       </figure>
       <p>
         A change is applied to its page first and its record appended right after, under the same
@@ -300,125 +302,16 @@
         A large transaction writes its buffer early when it fills, but nothing is durable before the
         commit's <code>fsync</code>.
       </p>
+      <figure class="fig fig-live" data-anim="log-records" aria-labelledby="fig6-cap" data-alt="One update on its way into the log, drawn as a server board seen from the front and above. At the front left the engine holds a card with transaction 905's put record: a tag byte, a 25-byte key and the 88-byte tuple, 122 bytes. Traces lead right to an lz4 chip, then to an AES-256-GCM-SIV chip with btree.wal.key and the master key file behind it, then to a tray where the frame is put together: lsn 1206, len 145 and a CRC32 header cell beside the 145-byte sealed body, under a slim bracket over the bytes the CRC covers. The record travels between them as one packet, 122, then 117, then 145 bytes. Behind the tray the append buffer sends the frame and its commit record to the end of btree.wal in one write. At the back an SSD carries btree.wal, its frames 1203 to 1207 end to end on the file, the last two appended by that write. A lamp on the front panel lights when fsync returns.">
+        <div class="fig-frame">
+          <div class="fig-head"><span><b>Fig. 6</b> &nbsp;One update on its way into btree.wal</span><span data-readout>fsync: txn 905 is durable</span></div>
+          <div class="fig-stage" data-src="../figures/log-records.svg?v=20261252" style="--fig-ar: 752 / 252.9"><noscript><img src="../figures/log-records.svg?v=20261252" width="600" height="202" alt="One update on its way into the log, drawn as a server board seen from the front and above. At the front left the engine holds a card with transaction 905's put record: a tag byte, a 25-byte key and the 88-byte tuple, 122 bytes. Traces lead right to an lz4 chip, then to an AES-256-GCM-SIV chip with btree.wal.key and the master key file behind it, then to a tray where the frame is put together: lsn 1206, len 145 and a CRC32 header cell beside the 145-byte sealed body, under a slim bracket over the bytes the CRC covers. The record travels between them as one packet, 122, then 117, then 145 bytes. Behind the tray the append buffer sends the frame and its commit record to the end of btree.wal in one write. At the back an SSD carries btree.wal, its frames 1203 to 1207 end to end on the file, the last two appended by that write. A lamp on the front panel lights when fsync returns." /></noscript></div>
+        </div>
+        <figcaption id="fig6-cap"><b>Fig. 6</b>The put record is over 64 bytes, so it is compressed with lz4; with <code>--encryption-key-file</code> it is sealed with AES-256-GCM-SIV under the data key; then it is framed with its lsn, length and CRC32 and leaves the append buffer with its commit record in one write, and the commit returns after <code>fsync</code>. The loop then cuts a torn tail off on open and replays the committed records in two passes. Transaction, row and lsn numbers are illustrative.</figcaption>
+        <p class="sr" aria-live="polite" data-live></p>
+      </figure>
 
       <h2 id="checkpoints">Checkpoints and segments</h2>
-      <figure class="fig logfig" style="margin-top:8px" aria-labelledby="fig1-cap">
-      <div class="fig-frame">
-        <div class="fig-head">
-          <span><b>Fig. 1</b> &nbsp;Write path of one database directory</span>
-          <span class="state">2 transactions committed, checkpoint pending</span>
-          
-        </div>
-        <div class="fig-scroll">
-<svg viewBox="0 0 1200 440" role="img" aria-label="Diagram: insert, update and commit records are appended to btree.wal; a commit returns after fsync; changed 8 KiB pages are marked in the page cache; a checkpoint writes only those pages to a new immutable segment, publishes a checkpoint image covering the last log position, and truncates the log.">
-  <defs>
-    <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow"/></marker>
-    <marker id="ahs" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow-sig"/></marker>
-    <marker id="ahb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrow-brand"/></marker>
-  </defs>
-
-  <!-- lane labels -->
-  <text class="d-txt-b" x="24" y="62">btree.wal</text>
-  <text class="d-txt-3" x="24" y="80">redo log, append-only</text>
-  <text class="d-txt-b" x="24" y="196">page cache</text>
-  <text class="d-txt-3" x="24" y="214">8 KiB pages in memory</text>
-  <text class="d-txt-b" x="24" y="316">btree.wal.pages/</text>
-  <text class="d-txt-3" x="24" y="334">immutable segments</text>
-  <text class="d-txt-b" x="24" y="392">btree.wal.ckpt</text>
-  <text class="d-txt-3" x="24" y="410">checkpoint image</text>
-  <line class="d-line" x1="16" y1="140" x2="1184" y2="140" stroke-dasharray="2 4"/>
-  <line class="d-line" x1="16" y1="262" x2="1184" y2="262" stroke-dasharray="2 4"/>
-
-  <!-- the log tape -->
-  <rect class="d-box-2" x="200" y="40" width="980" height="52" stroke-dasharray="3 3"/>
-  <text class="d-txt-3" x="200" y="32">frame: lsn u64 · len u32 · crc32 · body</text>
-  <g>
-    <g class="lf-frame" data-step="1" transform="translate(208 46)">
-      <rect class="d-box" width="150" height="40"/><line class="d-tick" x1="40" y1="0" x2="40" y2="40"/><line class="d-tick" x1="66" y1="0" x2="66" y2="40"/><line class="d-tick" x1="92" y1="0" x2="92" y2="40"/>
-      <text class="d-txt-3" x="6" y="25">lsn</text><text class="d-txt-3" x="45" y="25">len</text><text class="d-txt-3" x="70" y="25">crc</text><text class="d-txt" x="98" y="25">insert</text>
-      <text class="d-txt-2" x="0" y="58">lsn 1201 · txn 7</text>
-    </g>
-    <g class="lf-frame" data-step="2" transform="translate(366 46)">
-      <rect class="d-box" width="150" height="40"/><line class="d-tick" x1="40" y1="0" x2="40" y2="40"/><line class="d-tick" x1="66" y1="0" x2="66" y2="40"/><line class="d-tick" x1="92" y1="0" x2="92" y2="40"/>
-      <text class="d-txt-3" x="6" y="25">lsn</text><text class="d-txt-3" x="45" y="25">len</text><text class="d-txt-3" x="70" y="25">crc</text><text class="d-txt" x="98" y="25">insert</text>
-      <text class="d-txt-2" x="0" y="58">lsn 1202 · txn 7</text>
-    </g>
-    <g class="lf-frame" data-step="3" transform="translate(524 46)">
-      <rect class="d-box-sig" width="150" height="40"/><line class="d-tick" x1="40" y1="0" x2="40" y2="40"/><line class="d-tick" x1="66" y1="0" x2="66" y2="40"/><line class="d-tick" x1="92" y1="0" x2="92" y2="40"/>
-      <text class="d-txt-3" x="6" y="25">lsn</text><text class="d-txt-3" x="45" y="25">len</text><text class="d-txt-3" x="70" y="25">crc</text><text class="d-txt" x="96" y="25">commit</text>
-      <text class="d-txt-2" x="0" y="58">lsn 1203 · txn 7</text>
-    </g>
-    <g class="lf-frame" data-step="4" transform="translate(682 46)">
-      <rect class="d-box" width="150" height="40"/><line class="d-tick" x1="40" y1="0" x2="40" y2="40"/><line class="d-tick" x1="66" y1="0" x2="66" y2="40"/><line class="d-tick" x1="92" y1="0" x2="92" y2="40"/>
-      <text class="d-txt-3" x="6" y="25">lsn</text><text class="d-txt-3" x="45" y="25">len</text><text class="d-txt-3" x="70" y="25">crc</text><text class="d-txt" x="96" y="25">update</text>
-      <text class="d-txt-2" x="0" y="58">lsn 1204 · txn 8</text>
-    </g>
-    <g class="lf-frame" data-step="5" transform="translate(840 46)">
-      <rect class="d-box-sig" width="150" height="40"/><line class="d-tick" x1="40" y1="0" x2="40" y2="40"/><line class="d-tick" x1="66" y1="0" x2="66" y2="40"/><line class="d-tick" x1="92" y1="0" x2="92" y2="40"/>
-      <text class="d-txt-3" x="6" y="25">lsn</text><text class="d-txt-3" x="45" y="25">len</text><text class="d-txt-3" x="70" y="25">crc</text><text class="d-txt" x="96" y="25">commit</text>
-      <text class="d-txt-2" x="0" y="58">lsn 1205 · txn 8</text>
-    </g>
-  </g>
-  <!-- fsync markers: the durability point of each commit -->
-  <g class="lf-flash on">
-    <line class="d-line-sig" x1="676" y1="40" x2="676" y2="128"/>
-    <text class="d-txt-sig" x="684" y="126">fsync: txn 7 durable</text>
-  </g>
-  <g class="lf-flash on">
-    <line class="d-line-sig" x1="992" y1="40" x2="992" y2="128"/>
-    <text class="d-txt-sig" x="1000" y="126">fsync: txn 8</text>
-  </g>
-
-  <!-- the page cache: twelve 8 KiB pages; data-dirty lists the step that dirties each -->
-  <g>
-    <rect class="lf-page d-clean" x="200" y="172" width="40" height="40"/>
-    <rect class="lf-page d-clean" x="252" y="172" width="40" height="40"/>
-    <rect class="lf-page d-dirty" x="304" y="172" width="40" height="40" data-dirty="1"/>
-    <rect class="lf-page d-clean" x="356" y="172" width="40" height="40"/>
-    <rect class="lf-page d-clean" x="408" y="172" width="40" height="40"/>
-    <rect class="lf-page d-clean" x="460" y="172" width="40" height="40"/>
-    <rect class="lf-page d-dirty" x="512" y="172" width="40" height="40" data-dirty="2"/>
-    <rect class="lf-page d-clean" x="564" y="172" width="40" height="40"/>
-    <rect class="lf-page d-clean" x="616" y="172" width="40" height="40"/>
-    <rect class="lf-page d-dirty" x="668" y="172" width="40" height="40" data-dirty="4"/>
-    <rect class="lf-page d-clean" x="720" y="172" width="40" height="40"/>
-    <rect class="lf-page d-clean" x="772" y="172" width="40" height="40"/>
-  </g>
-  <text class="d-txt-3" x="200" y="232">p0</text><text class="d-txt-3" x="304" y="232">p2</text><text class="d-txt-3" x="512" y="232">p6</text><text class="d-txt-3" x="668" y="232">p9</text><text class="d-txt-3" x="772" y="232">p11</text>
-  <rect class="d-dirty" x="850" y="172" width="12" height="12"/><text class="d-txt-2" x="870" y="182">changed since last checkpoint</text>
-  <rect class="d-clean" x="850" y="194" width="12" height="12"/><text class="d-txt-2" x="870" y="204">clean: may be evicted (clock)</text>
-  <text class="d-txt-3" x="850" y="226">a full cache spills changed pages to</text>
-  <text class="d-txt-3" x="850" y="242">btree.wal.spill; recovery never reads it</text>
-
-  <!-- segments -->
-  <rect class="d-box-2" x="200" y="296" width="420" height="40"/>
-  <text class="d-txt" x="212" y="321">…620069-…-full.seg</text>
-  <text class="d-txt-3" x="470" y="321">every live page</text>
-  <rect class="d-box-2" x="632" y="296" width="72" height="40"/>
-  <text class="d-txt-3" x="642" y="321">….seg</text>
-  <g class="lf-seg">
-    <rect class="d-box-brand" x="716" y="296" width="96" height="40" stroke-dasharray="4 3"/>
-    <text class="d-txt-brand" x="726" y="321">next .seg</text>
-  </g>
-  <path class="d-line-brand d-dash" d="M688 214 C 700 260, 740 260, 762 292" marker-end="url(#ahb)"/>
-  <text class="d-txt-brand" x="850" y="306">CHECKPOINT writes changed pages only;</text>
-  <text class="d-txt-brand" x="850" y="322">past 32 segments, or dead pages over</text>
-  <text class="d-txt-brand" x="850" y="338">2 × live + 1024, it writes a -full one</text>
-
-  <!-- the image -->
-  <rect class="d-box" x="200" y="372" width="612" height="44"/>
-  <line class="d-tick" x1="262" y1="372" x2="262" y2="416"/><line class="d-tick" x1="392" y1="372" x2="392" y2="416"/><line class="d-tick" x1="604" y1="372" x2="604" y2="416"/>
-  <text class="d-txt-3" x="210" y="399">header</text>
-  <text class="d-txt-3" x="272" y="399">segment names</text>
-  <text class="d-txt-3" x="402" y="399">page → segment, slot, crc32</text>
-  <text class="d-txt-3" x="614" y="399">logical records</text>
-  <text class="d-txt" x="850" y="392">covers lsn 1200</text>
-  <text class="d-txt-3" x="850" y="410">restart replays the log after this lsn</text>
-</svg>
-        </div>
-      </div>
-      <figcaption id="fig1-cap"><b>Fig. 1</b>Records are buffered and written with the commit, whose fsync is the durability point. Changed pages stay in the page cache; table pages reach disk only through a checkpoint, which copies them into a new segment, publishes an image naming every live page, and truncates the log to zero bytes. On restart the engine opens the image, loads pages as queries touch them, and replays only the log written after it.</figcaption>
-    </figure>
       <p>
         A checkpoint writes every page changed since the previous one into a new, immutable segment
         under <code>btree.wal.pages/</code>, then publishes a checkpoint image,
@@ -427,6 +320,14 @@
         truncated. Pages that did not change keep their segment and slot, so a small change produces a
         small segment.
       </p>
+      <figure class="fig fig-live" data-anim="write-path" aria-labelledby="fig7-cap" data-alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt.">
+        <div class="fig-frame">
+          <div class="fig-head"><span><b>Fig. 7</b> &nbsp;Write path of one database directory</span><span data-readout>txn 7, fsync done, COMMIT returned</span></div>
+          <div class="fig-stage" data-src="../figures/write-path.svg?v=20261252"><noscript><img src="../figures/write-path.svg?v=20261252" width="600" height="372" alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt." /></noscript></div>
+        </div>
+        <figcaption id="fig7-cap"><b>Fig. 7</b>Two transactions commit, then a checkpoint runs. Records are buffered and written with the commit, whose fsync is the durability point. Changed pages stay in the page cache; table pages reach disk only through a checkpoint, which copies them into a new segment, writes <code>btree.wal.ckpt.tmp</code> and renames it to <code>btree.wal.ckpt</code>, and truncates the log to zero bytes. On restart the engine opens the image, loads pages as queries touch them, and replays only the log written after it.</figcaption>
+        <p class="sr" aria-live="polite" data-live></p>
+      </figure>
       <p>
         The next checkpoint rewrites every page into one <code>-full</code> segment when the image
         would name more than 32 segments, or when the segments still named would hold more than twice
@@ -457,6 +358,14 @@
         changed pages are written to <code>btree.wal.spill</code> and read back from there when needed.
         Table scans read a batch at a time, so neither tables nor B-tree indexes have to fit in memory.
       </p>
+      <figure class="fig fig-live" data-anim="page-cache" aria-labelledby="fig8-cap" data-alt="A page cache and the files it reads, drawn as a server board seen from the front and above. At the back a memory module stands in its socket: the page cache, twelve 8 KiB frames on six chips, each frame showing its page number and its referenced bit, frames changed since the last checkpoint in blue. Its sticker gives the bound, --max-resident-bytes 98304, which is 12 frames. A small part marked clock runs round the frames. At the front an SSD carries btree.wal.ckpt, which keeps each page's segment slot and CRC32, the folder btree.wal.pages/ with three segments, and btree.wal.spill. Page 214 rises out of a segment slot, is checked against its CRC32 and waits beside the cache; the clock clears the bit of referenced frames and evicts page 41, which is clean, and page 214 takes its frame. After updates change the rest, page 260 is read, the clock finds no clean frame, and changed page 56 is written to btree.wal.spill. When page 56 is needed again it comes back from the spill, still changed, and the clock evicts page 260 on its second round.">
+        <div class="fig-frame">
+          <div class="fig-head"><span><b>Fig. 8</b> &nbsp;Page cache, eviction and spill</span><span data-readout>p56 written to btree.wal.spill, slot 0</span></div>
+          <div class="fig-stage" data-src="../figures/page-cache.svg?v=20261252" style="--fig-ar: 748 / 296.24; --fig-ar-phone: 1.14"><noscript><img src="../figures/page-cache.svg?v=20261252" width="600" height="238" alt="A page cache and the files it reads, drawn as a server board seen from the front and above. At the back a memory module stands in its socket: the page cache, twelve 8 KiB frames on six chips, each frame showing its page number and its referenced bit, frames changed since the last checkpoint in blue. Its sticker gives the bound, --max-resident-bytes 98304, which is 12 frames. A small part marked clock runs round the frames. At the front an SSD carries btree.wal.ckpt, which keeps each page's segment slot and CRC32, the folder btree.wal.pages/ with three segments, and btree.wal.spill. Page 214 rises out of a segment slot, is checked against its CRC32 and waits beside the cache; the clock clears the bit of referenced frames and evicts page 41, which is clean, and page 214 takes its frame. After updates change the rest, page 260 is read, the clock finds no clean frame, and changed page 56 is written to btree.wal.spill. When page 56 is needed again it comes back from the spill, still changed, and the clock evicts page 260 on its second round." /></noscript></div>
+        </div>
+        <figcaption id="fig8-cap"><b>Fig. 8</b>A page read from a segment is checked against its CRC32 before it takes a frame. The clock evicts a clean page; when every frame holds a changed page, one of them goes to <code>btree.wal.spill</code> and comes back from there, still changed. Page numbers, slots and CRC32 values are examples, and the bound is set to 12 frames to keep the drawing small.</figcaption>
+        <p class="sr" aria-live="polite" data-live></p>
+      </figure>
       <p>
         Three things stay in memory whatever the bound: index entries too large for an index page,
         notes for index entries an update moved and the purge has not removed yet, and HNSW graphs.
@@ -480,6 +389,14 @@
         <li>Second pass: re-apply, in log order, only the operations of those transactions. An uncommitted tail needs no undo; its operations are never replayed.</li>
         <li>Take back the locks of prepared transactions, which wait for <code>COMMIT PREPARED</code> or <code>ROLLBACK PREPARED</code>.</li>
       </ol>
+      <figure class="fig fig-live" data-anim="recovery" aria-labelledby="fig9-cap" data-alt="Recovery at server start, drawn as a server board seen from the front and above. On the left an SSD holds the database's files: btree.wal.pages/ with two page segments and btree.wal.ckpt at the back, whose sections are the header (it covers the log up to lsn 1202), the segment names, the page directory, the logical records and the prepare records of transaction 901; btree.wal in the middle with frames 1203 to 1208, the last one torn, and the log reader in front of it; btree.wal.format at the front. On the right the engine, with a card it writes what recovery finds on, and the lock table in front of it. A bus runs from the SSD to the engine. In order: the format is checked, the image is opened without reading a page, the reader checks the log and stops at torn frame 1208, pass 1 finds the commits of transactions 904 and 905, pass 2 applies the image's records and then lsn 1204 and 1206 and skips 1203, transaction 901 takes its locks again, and the file is cut after lsn 1207.">
+        <div class="fig-frame">
+          <div class="fig-head"><span><b>Fig. 9</b> &nbsp;Recovery at open</span><span data-readout>txn 901 is prepared: it takes its locks again and waits</span></div>
+          <div class="fig-stage" data-src="../figures/recovery.svg?v=20261252" style="--fig-ar: 676.27 / 298; --fig-ar-phone: 1.25"><noscript><img src="../figures/recovery.svg?v=20261252" width="600" height="264" alt="Recovery at server start, drawn as a server board seen from the front and above. On the left an SSD holds the database's files: btree.wal.pages/ with two page segments and btree.wal.ckpt at the back, whose sections are the header (it covers the log up to lsn 1202), the segment names, the page directory, the logical records and the prepare records of transaction 901; btree.wal in the middle with frames 1203 to 1208, the last one torn, and the log reader in front of it; btree.wal.format at the front. On the right the engine, with a card it writes what recovery finds on, and the lock table in front of it. A bus runs from the SSD to the engine. In order: the format is checked, the image is opened without reading a page, the reader checks the log and stops at torn frame 1208, pass 1 finds the commits of transactions 904 and 905, pass 2 applies the image's records and then lsn 1204 and 1206 and skips 1203, transaction 901 takes its locks again, and the file is cut after lsn 1207." /></noscript></div>
+        </div>
+        <figcaption id="fig9-cap"><b>Fig. 9</b>One database opening after a crash. Log positions, transaction ids and locks are illustrative; the log frames are the ones Fig. 6 draws.</figcaption>
+        <p class="sr" aria-live="polite" data-live></p>
+      </figure>
       <p>
         Pages are loaded as queries touch them afterwards, so restart time grows with the log written
         since the last checkpoint, not with the size of the data. A partial
@@ -490,10 +407,11 @@
       <h2 id="encryption">Encryption at rest</h2>
       <p>
         With <code>--encryption-key-file</code>, each database gets a random data key when it is
-        created, stored sealed under the operator's master key in <code>btree.wal.key</code>. Every file
-        that holds row values, names or keys is sealed with AES-256-GCM-SIV: log records, the image's
-        page directory and records, page segments, the page spill file and the executor's spill files.
-        Archives and backups carry a copy of the key envelope.
+        created, stored sealed under the operator's master key in <code>btree.wal.key</code>. The data
+        key seals log records, the image's page directory and records, and page segments with
+        AES-256-GCM-SIV; archives and backups carry a copy of the key envelope. The page spill file and
+        the executor's spill files are sealed the same way, but under random keys that exist only in the
+        running process and are never written, so a spill file left behind by a crash cannot be read.
       </p>
       <p>
         Each sealed string is <code>nonce (12) | ciphertext | tag (16)</code> and is bound to its place
@@ -502,6 +420,14 @@
         plus a counter and stored, never derived from a position, so a position written twice still gets
         a fresh nonce.
       </p>
+      <figure class="fig fig-live" data-anim="encryption" aria-labelledby="fig10-cap" data-alt="Encryption at rest, drawn as a server board seen from the front and above. At the back an SSD carries btree.wal with a sealed log frame, btree.wal.ckpt with its sealed page directory and records, and a segment of btree.wal.pages/ with four sealed page slots of 8220 bytes. In the middle row the master key file named by --encryption-key-file, btree.wal.key holding the data key sealed under it, the data key in memory, and the spill files btree.wal.spill and tmp/. In front the spill keys, which are never written, the AES-256-GCM-SIV chip, and a tray with the string at hand: its associated data, which is bound in but not stored, and the sealed string, a 12-byte nonce, the ciphertext and a 16-byte tag. A log record is bound to domain 1, scope 0 and its lsn; a page to domain 3, its id, its slot and the segment name. When slots 1 and 2 are exchanged, page 1180 read from slot 1 fails its tag." style="--ro-lines-mid: 2; --ro-lines-phone: 4">
+        <div class="fig-frame">
+          <div class="fig-head"><span><b>Fig. 10</b> &nbsp;Encryption at rest</span><span data-readout>log record at lsn 1206: aad 1, 0, 1206; 12 + 117 + 16 = 145 B</span></div>
+          <div class="fig-stage" data-src="../figures/encryption.svg?v=20261252" style="--fig-ar: 740 / 323.61; --fig-ar-phone: 1"><noscript><img src="../figures/encryption.svg?v=20261252" width="600" height="262" alt="Encryption at rest, drawn as a server board seen from the front and above. At the back an SSD carries btree.wal with a sealed log frame, btree.wal.ckpt with its sealed page directory and records, and a segment of btree.wal.pages/ with four sealed page slots of 8220 bytes. In the middle row the master key file named by --encryption-key-file, btree.wal.key holding the data key sealed under it, the data key in memory, and the spill files btree.wal.spill and tmp/. In front the spill keys, which are never written, the AES-256-GCM-SIV chip, and a tray with the string at hand: its associated data, which is bound in but not stored, and the sealed string, a 12-byte nonce, the ciphertext and a 16-byte tag. A log record is bound to domain 1, scope 0 and its lsn; a page to domain 3, its id, its slot and the segment name. When slots 1 and 2 are exchanged, page 1180 read from slot 1 fails its tag." /></noscript></div>
+        </div>
+        <figcaption id="fig10-cap"><b>Fig. 10</b>The master key opens <code>btree.wal.key</code>; the data key in it seals the segments, the checkpoint image and the log, each string bound to its place. Spill files use keys that never leave the process.</figcaption>
+        <p class="sr" aria-live="polite" data-live></p>
+      </figure>
       <div class="note caution"><b>Not protected</b><p>Memory (the cache, keys, core dumps), a key file kept on the data disk, metadata such as file names, sizes and database names, and the completeness of the log: someone who can write the files can cut its tail or put back an older complete copy. The wire is protected separately by TLS. Losing the master key loses the data.</p></div>
       <p>
         A database is encrypted when it is created; there is no conversion in place.
@@ -526,6 +452,7 @@
             <tr><td><code>base/&lt;db&gt;/btree.wal.key</code></td><td>The sealed data key, only for an encrypted database.</td></tr>
             <tr><td><code>base/&lt;db&gt;/btree.wal.lock</code></td><td>Held while the database is open.</td></tr>
             <tr><td><code>base/&lt;db&gt;/engine</code></td><td>Which storage engine wrote the directory (<code>btree</code>).</td></tr>
+            <tr><td><code>base/&lt;db&gt;/owner</code></td><td>The name of the role that owns the database, followed by a line break, read when the server starts. A database without one, such as one an earlier release created, can be dropped or altered only by a superuser.</td></tr>
           </tbody>
         </table>
       </div>
@@ -534,6 +461,14 @@
         the server writes, which is what hard-link backups rely on. Keep the data directory on a local
         file system: on some network file systems the locks are not enforced across machines.
       </p>
+      <figure class="fig fig-live" data-anim="data-dir" aria-labelledby="fig11-cap" data-alt="The files of a data directory, drawn as a server board seen from the front and above. An SSD at the back carries the data directory: global/ with cluster.lock, databases and format, and base/ with one directory per database, nusadb and shop, each holding engine, owner, btree.wal.lock, btree.wal.format, btree.wal.key, btree.wal.ckpt, btree.wal.pages/ with its page segments, and btree.wal; beside it a snapshot directory on the same file system. In front stand the master key file (its contents never enter the data directory), the nusadb-server process and its page cache. The server takes global/cluster.lock at start and checks every database's format and key; a second server is refused. The first connection to nusadb opens it: it takes btree.wal.lock, unseals the data key, makes and unlinks btree.wal.spill, opens the image and replays the log. Commits append to btree.wal. A checkpoint writes the changed pages to a new segment, renames a new btree.wal.ckpt into place and truncates the log. A hard-link snapshot then links btree.wal.format, btree.wal.key, the image and the segments it names. shop is never opened." style="--ro-lines-mid: 2; --ro-lines-phone: 3">
+        <div class="fig-frame">
+          <div class="fig-head"><span><b>Fig. 11</b> &nbsp;Files in a data directory</span><span data-readout>the snapshot: format, key, image and its segments, a copy of nusadb</span></div>
+          <div class="fig-stage" data-src="../figures/data-dir.svg?v=20261252" style="--fig-ar: 748 / 228.1"><noscript><img src="../figures/data-dir.svg?v=20261252" width="600" height="183" alt="The files of a data directory, drawn as a server board seen from the front and above. An SSD at the back carries the data directory: global/ with cluster.lock, databases and format, and base/ with one directory per database, nusadb and shop, each holding engine, owner, btree.wal.lock, btree.wal.format, btree.wal.key, btree.wal.ckpt, btree.wal.pages/ with its page segments, and btree.wal; beside it a snapshot directory on the same file system. In front stand the master key file (its contents never enter the data directory), the nusadb-server process and its page cache. The server takes global/cluster.lock at start and checks every database's format and key; a second server is refused. The first connection to nusadb opens it: it takes btree.wal.lock, unseals the data key, makes and unlinks btree.wal.spill, opens the image and replays the log. Commits append to btree.wal. A checkpoint writes the changed pages to a new segment, renames a new btree.wal.ckpt into place and truncates the log. A hard-link snapshot then links btree.wal.format, btree.wal.key, the image and the segments it names. shop is never opened." /></noscript></div>
+        </div>
+        <figcaption id="fig11-cap"><b>Fig. 11</b>One server, two databases, each its own directory under <code>base/</code> and its own engine. An engine opens on the first connection that names its database, so <code>shop</code> stays closed while <code>nusadb</code> works. Both are encrypted because one server cannot mix them: started with a key file it refuses a database that holds unencrypted data, and started without one it refuses an encrypted database. The snapshot holds hard links, not copies: an image is only ever replaced by a rename and a segment is never rewritten.</figcaption>
+        <p class="sr" aria-live="polite" data-live></p>
+      </figure>
 
       <h2 id="testing">How it is tested</h2>
       <p>
@@ -556,10 +491,18 @@
     <div class="foot-note">
       <a class="brand" href="../" aria-label="NusaDB home"><svg class="mark" viewBox="131 131 762 762" width="34" height="34" aria-hidden="true" focusable="false"><polygon class="mk-front" points="154,272 292,353 298,702 166,779"/><polygon class="mk-front" points="298,566 434,490 731,668 736,827"/><polygon class="mk-top" points="154,272 290,195 724,459 590,535"/><polygon class="mk-top" points="724,320 859,244 869,751 735,827"/></svg><span class="wordmark">NusaDB</span></a>
       <p>&copy; <span id="year">2026</span> The NusaDB authors. Apache-2.0.</p>
-      <p><a href="../">Home</a> · <a href="https://github.com/nusadb/nusadb">Source</a> · <a href="https://github.com/nusadb/nusadb/issues">Issues</a></p>
+      <p class="foot-links"><a href="../">Home</a> <a href="https://github.com/nusadb/nusadb">Source</a> <a href="https://github.com/nusadb/nusadb/issues">Issues</a></p>
     </div>
   </div>
 </footer>
-<script src="../js/main.js?v=20261249" defer></script>
+<script src="../js/main.js?v=20261252" defer></script>
+<script src="../js/arch.js?v=20261252" defer></script>
+<script src="../js/storage.js?v=20261252" defer></script>
+<script src="../js/log-records.js?v=20261252" defer></script>
+<script src="../js/write-path.js?v=20261252" defer></script>
+<script src="../js/page-cache.js?v=20261252" defer></script>
+<script src="../js/recovery.js?v=20261252" defer></script>
+<script src="../js/encryption.js?v=20261252" defer></script>
+<script src="../js/data-dir.js?v=20261252" defer></script>
 </body>
 </html>

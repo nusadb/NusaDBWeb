@@ -25,7 +25,7 @@
 <meta name="twitter:image" content="https://nusadb.com/img/og-nusadb.png" />
 <script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("nusadb-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preload" href="fonts/plus-jakarta-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
-<link rel="stylesheet" href="css/style.css?v=20261249" />
+<link rel="stylesheet" href="css/style.css?v=20261252" />
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"NusaDB","url":"https://nusadb.com/","logo":"https://nusadb.com/img/apple-touch-icon.png","sameAs":["https://github.com/nusadb","https://hub.docker.com/r/nusadb/nusadb"]}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"NusaDB","url":"https://nusadb.com/","description":"An open-source relational database written in Rust, for a single machine.","applicationCategory":"DeveloperApplication","applicationSubCategory":"Database","operatingSystem":"Linux, macOS, Windows","license":"https://www.apache.org/licenses/LICENSE-2.0","downloadUrl":"https://hub.docker.com/r/nusadb/nusadb","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 </head>
@@ -208,7 +208,7 @@ SELECT 1</span></pre></td>
          viewport and plays the timeline. Without script the same file shows as
          an image; with reduced motion the script holds the still frame. -->
     <figure class="wpfig" id="wpfig" aria-labelledby="fig1-cap" data-alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt.">
-      <div class="wp-stage" data-src="figures/write-path.svg?v=20261249"><noscript><img src="figures/write-path.svg?v=20261249" width="600" height="372" alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt." /></noscript></div>
+      <div class="wp-stage" data-src="figures/write-path.svg?v=20261252"><noscript><img src="figures/write-path.svg?v=20261252" width="600" height="372" alt="A server drawn as a base plate. At the back left the nusadb-server process holds a slip with the SQL of the current transaction and an append buffer where redo records stack up. At the back right a memory module is the page cache: twelve 8 KiB page tiles, dirty pages in blue. In front an SSD carries the files: btree.wal as a stack of record strips, the folder btree.wal.pages/ with its immutable segment files, and btree.wal.ckpt." /></noscript></div>
       <figcaption class="wp-side" id="fig1-cap">
         <p class="wp-readout" data-readout>txn 7, fsync done, COMMIT returned</p>
         <ol class="wp-steps" data-steps>
@@ -241,7 +241,7 @@ SELECT 1</span></pre></td>
          (row 7345 read from its leaf); js/storage.js inlines it near the
          viewport and plays the timeline, the same way as the write path. -->
     <figure class="wpfig flip" id="stfig" aria-labelledby="st-cap" data-alt="One table's clustered B-link tree drawn as its 8192-byte pages lying in the page cache on three steps: root page 564 at the top, interior pages 3 and 563 below it, and leaf pages 1179 and 1180 in front, joined left to right by right_link arrows. Each page shows its header fields (right_link, high_key, count) on its front face and its entries as cells on its top, as wide as their bytes, with the empty rest of the top as free space. Pointers run from each separator cell down to its child, and the entry of row 7345 is open as row_id, len, xmin, xmax, undo and the tuple. At the back right the undo arena holds older versions in numbered slots.">
-      <div class="wp-stage" data-src="figures/storage.svg?v=20261249"><noscript><img src="figures/storage.svg?v=20261249" width="600" height="368" alt="One table's clustered B-link tree drawn as its 8192-byte pages lying in the page cache on three steps: root page 564 at the top, interior pages 3 and 563 below it, and leaf pages 1179 and 1180 in front, joined left to right by right_link arrows. Each page shows its header fields (right_link, high_key, count) on its front face and its entries as cells on its top, as wide as their bytes, with the empty rest of the top as free space. Pointers run from each separator cell down to its child, and the entry of row 7345 is open as row_id, len, xmin, xmax, undo and the tuple. At the back right the undo arena holds older versions in numbered slots." /></noscript></div>
+      <div class="wp-stage" data-src="figures/storage.svg?v=20261252"><noscript><img src="figures/storage.svg?v=20261252" width="600" height="368" alt="One table's clustered B-link tree drawn as its 8192-byte pages lying in the page cache on three steps: root page 564 at the top, interior pages 3 and 563 below it, and leaf pages 1179 and 1180 in front, joined left to right by right_link arrows. Each page shows its header fields (right_link, high_key, count) on its front face and its entries as cells on its top, as wide as their bytes, with the empty rest of the top as free space. Pointers run from each separator cell down to its child, and the entry of row 7345 is open as row_id, len, xmin, xmax, undo and the tuple. At the back right the undo arena holds older versions in numbered slots." /></noscript></div>
       <figcaption class="wp-side" id="st-cap">
         <p class="wp-readout" data-readout>row 7345: len 790, xmin 880, xmax 0</p>
         <ol class="wp-steps" data-steps>
@@ -275,7 +275,7 @@ SELECT 1</span></pre></td>
          inlines it near the viewport and plays the timeline, the same way as
          the write path. -->
     <figure class="wpfig center" id="lrfig" aria-labelledby="lr-cap" data-alt="One update on its way into the log, drawn as a server board seen from the front and above. At the front left the engine holds a card with transaction 905's put record: a tag byte, a 25-byte key and the 88-byte tuple, 122 bytes. Traces lead right to an lz4 chip, then to an AES-256-GCM-SIV chip with btree.wal.key and the master key file behind it, then to a tray where the frame is put together: lsn 1206, len 145 and a CRC32 header cell beside the 145-byte sealed body, under a slim bracket over the bytes the CRC covers. The record travels between them as one packet, 122, then 117, then 145 bytes. Behind the tray the append buffer sends the frame and its commit record to the end of btree.wal in one write. At the back an SSD carries btree.wal, its frames 1203 to 1207 end to end on the file, the last two appended by that write. A lamp on the front panel lights when fsync returns.">
-      <div class="wp-stage" data-src="figures/log-records.svg?v=20261249"><noscript><img src="figures/log-records.svg?v=20261249" width="600" height="202" alt="One update on its way into the log, drawn as a server board seen from the front and above. At the front left the engine holds a card with transaction 905's put record: a tag byte, a 25-byte key and the 88-byte tuple, 122 bytes. Traces lead right to an lz4 chip, then to an AES-256-GCM-SIV chip with btree.wal.key and the master key file behind it, then to a tray where the frame is put together: lsn 1206, len 145 and a CRC32 header cell beside the 145-byte sealed body, under a slim bracket over the bytes the CRC covers. The record travels between them as one packet, 122, then 117, then 145 bytes. Behind the tray the append buffer sends the frame and its commit record to the end of btree.wal in one write. At the back an SSD carries btree.wal, its frames 1203 to 1207 end to end on the file, the last two appended by that write. A lamp on the front panel lights when fsync returns." /></noscript></div>
+      <div class="wp-stage" data-src="figures/log-records.svg?v=20261252"><noscript><img src="figures/log-records.svg?v=20261252" width="600" height="202" alt="One update on its way into the log, drawn as a server board seen from the front and above. At the front left the engine holds a card with transaction 905's put record: a tag byte, a 25-byte key and the 88-byte tuple, 122 bytes. Traces lead right to an lz4 chip, then to an AES-256-GCM-SIV chip with btree.wal.key and the master key file behind it, then to a tray where the frame is put together: lsn 1206, len 145 and a CRC32 header cell beside the 145-byte sealed body, under a slim bracket over the bytes the CRC covers. The record travels between them as one packet, 122, then 117, then 145 bytes. Behind the tray the append buffer sends the frame and its commit record to the end of btree.wal in one write. At the back an SSD carries btree.wal, its frames 1203 to 1207 end to end on the file, the last two appended by that write. A lamp on the front panel lights when fsync returns." /></noscript></div>
       <figcaption class="wp-side" id="lr-cap">
         <div class="wp-now">
           <p class="wp-readout" data-readout>fsync: txn 905 is durable</p>
@@ -302,9 +302,9 @@ SELECT 1</span></pre></td>
       <p class="sr" aria-live="polite" data-live></p>
     </figure>
       <div class="facts">
-        <div><b>64 MiB</b><span>log size at which the background worker checkpoints a database (<code>--checkpoint-threshold-bytes</code>)</span></div>
-        <div><b>5 s</b><span>how often the worker checks each log (<code>--checkpoint-interval</code>)</span></div>
-        <div><b>2 s</b><span>longest it holds new transactions to find a quiet moment (<code>--checkpoint-max-pause</code>)</span></div>
+        <div><b>64 MiB</b><span>log size at which the background worker checkpoints a database <code>--checkpoint-threshold-bytes</code></span></div>
+        <div><b>5 s</b><span>how often the worker checks each log <code>--checkpoint-interval</code></span></div>
+        <div><b>2 s</b><span>longest it holds new transactions to find a quiet moment <code>--checkpoint-max-pause</code></span></div>
         <div><b>2 passes</b><span>at recovery: collect the committed transactions, then re-apply only their operations, in log order</span></div>
       </div>
 
@@ -396,7 +396,7 @@ SELECT 1</span></pre></td>
     </div>
     <p class="arch-legend">Left line: a query travels down to the storage engine. Right lines: a <code>COMMIT</code> travels on to the log and returns after <code>fsync</code>. Crate names as they appear in the source tree.</p>
   </div>
-  <script src="js/arch.js?v=20261249" defer></script>
+  <script src="js/arch.js?v=20261252" defer></script>
 </section>
 
 <!-- ================================================================ operating -->
@@ -456,8 +456,8 @@ SELECT 1</span></pre></td>
         <tr><td class="v">0.1 ms<small>2026-09-26, build 9793cb5</small></td><td>Median and 95th-percentile primary-key lookup, 1,000 lookups on a 100,000-row table, Python driver over TCP loopback, one connection.</td></tr>
         <tr><td class="v">2.7 ms<small>2026-09-26, build 9793cb5</small></td><td><code>SELECT count(*)</code> over the same 100,000 rows, as a non-superuser role.</td></tr>
         <tr><td class="v">713 ms<small>2026-09-26, build 9793cb5</small></td><td><code>UPDATE … SET v = v + 1</code> on all 100,000 rows in one statement.</td></tr>
-        <tr><td class="v">0.25–0.28 ms<small>2026-09-27, build c37b16f</small></td><td>Range filter with <code>ORDER BY k LIMIT 20</code> on 500,000 rows after <code>ANALYZE</code>; the plan reads the index in order and stops at the limit. Best of five after a warm-up.</td></tr>
-        <tr><td class="v">0.27–0.29 s<small>2026-09-27, build 259200c</small></td><td>Server start to first query answered, 600,000 rows of 400 random bytes with a primary key, 296 MB checkpoint image.</td></tr>
+        <tr><td class="v">0.25 to 0.28 ms<small>2026-09-27, build c37b16f</small></td><td>Range filter with <code>ORDER BY k LIMIT 20</code> on 500,000 rows after <code>ANALYZE</code>; the plan reads the index in order and stops at the limit. Best of five after a warm-up.</td></tr>
+        <tr><td class="v">0.27 to 0.29 s<small>2026-09-27, build 259200c</small></td><td>Server start to first query answered, 600,000 rows of 400 random bytes with a primary key, 296 MB checkpoint image.</td></tr>
         <tr><td class="v">64 MB<small>2026-09-27, build 259200c</small></td><td>Resident memory during a full scan of those 600,000 rows with the page cache bounded at 64 MB (engine probe, 140 ms). Opening the engine took 4 ms.</td></tr>
         <tr><td class="v">33/33, 26/26<small>2026-10-14, build 0437b3e</small></td><td>Driver checks passed by the published Python 0.1.2 and Rust 0.1.2 packages against a release server.</td></tr>
       </tbody>
@@ -520,7 +520,7 @@ SELECT 1</span></pre></td>
     <div class="drv">
       <div class="drv-tabs" role="tablist" aria-label="Driver languages">
         <button class="drv-tab on" type="button" role="tab" id="drv-t-python" aria-controls="drv-p-python" aria-selected="true"><span class="drv-name">Python</span><span class="status pub">PyPI 0.1.4</span></button>
-        <button class="drv-tab" type="button" role="tab" id="drv-t-rust" aria-controls="drv-p-rust" aria-selected="false" tabindex="-1"><span class="drv-name">Rust</span><span class="status pub">crates.io 0.1.5</span></button>
+        <button class="drv-tab" type="button" role="tab" id="drv-t-rust" aria-controls="drv-p-rust" aria-selected="false" tabindex="-1"><span class="drv-name">Rust</span><span class="status pub">crates.io 0.1.6</span></button>
         <button class="drv-tab" type="button" role="tab" id="drv-t-nodejs" aria-controls="drv-p-nodejs" aria-selected="false" tabindex="-1"><span class="drv-name">Node.js</span><span class="status pub">npm 0.2.1</span></button>
         <button class="drv-tab" type="button" role="tab" id="drv-t-go" aria-controls="drv-p-go" aria-selected="false" tabindex="-1"><span class="drv-name">Go</span><span class="status pub">v0.2.0</span></button>
         <button class="drv-tab" type="button" role="tab" id="drv-t-java" aria-controls="drv-p-java" aria-selected="false" tabindex="-1"><span class="drv-name">Java</span><span class="status pub">Maven Central 0.3.3</span></button>
@@ -764,9 +764,9 @@ cd nusadb-v0.1.0-beta.14-$TARGET
   </div>
 </footer>
 
-<script src="js/main.js?v=20261249" defer></script>
-<script src="js/write-path.js?v=20261249" defer></script>
-<script src="js/storage.js?v=20261249" defer></script>
-<script src="js/log-records.js?v=20261249" defer></script>
+<script src="js/main.js?v=20261252" defer></script>
+<script src="js/write-path.js?v=20261252" defer></script>
+<script src="js/storage.js?v=20261252" defer></script>
+<script src="js/log-records.js?v=20261252" defer></script>
 </body>
 </html>

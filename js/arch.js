@@ -1,6 +1,7 @@
-/* The Architecture drawing on the home page. The slabs are the boxes of the
-   layer list, drawn in CSS inside their own rows, so each one stays beside its
-   text at every width. This script lays an overlay over columns 1 to 4 from
+/* The Architecture drawing on the home page, and Fig. 1 of
+   docs/internals.html (slabs only, no text column). The slabs are the boxes
+   of the layer list, drawn in CSS inside their own rows, so each one stays
+   beside its text at every width. This script lays an overlay over columns 1 to 4 from
    the measured slabs and runs the two paths on it: a query goes down from the
    client through the protocol, the SQL engine and the StorageEngine trait to
    transactions and storage, and its rows come back up; a COMMIT goes down the
@@ -11,11 +12,11 @@
    Space pauses. Without this file the CSS lines stay. */
 (function () {
   "use strict";
-  var wrap = document.querySelector("#layers .arch-wrap");
-  if (!wrap || !window.requestAnimationFrame || !("IntersectionObserver" in window)) return;
-  start();
+  if (!window.requestAnimationFrame || !("IntersectionObserver" in window)) return;
+  // the home stack (#layers) and the one in the Layers figure on docs/internals.html
+  document.querySelectorAll(".arch-wrap").forEach(start);
 
-  function start() {
+  function start(wrap) {
     const NS = "http://www.w3.org/2000/svg";
     const fig = wrap.querySelector("[data-arch]");
     const rows = [...wrap.querySelectorAll(".arch-row")];
