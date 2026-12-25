@@ -549,6 +549,9 @@ html.js .wpfig.center .wp-steps li p { display: none; }
 .ref-rows { margin: 0; }
 .ref-rows + .ref-grp { margin-top: 32px; }
 .ref-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); padding: 11px 0; border-bottom: 1px solid var(--line); }
+/* The section rule below closes the list; a line under the last row would
+   stack on it and read as an empty row. */
+.ref > .ref-rows:last-child > .ref-row:last-child { border-bottom: 0; }
 .ref-row dt { grid-column: 1 / span 4; font: 600 15.5px/1.55 var(--sans); color: var(--ink); }
 .ref-row dd { grid-column: 5 / -1; margin: 0; font-size: 15.5px; line-height: 1.55; color: var(--ink-2); }
 
