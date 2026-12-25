@@ -326,6 +326,39 @@
     onSight(charts, function (c) { c.classList.add("in"); }, { threshold: 0.4 });
   });
 
+  /* ---- home: driver tabs ---------------------------------------------- */
+
+  document.querySelectorAll(".drv-tabs").forEach(function (list) {
+    var tabs = Array.prototype.slice.call(list.querySelectorAll("[role=tab]"));
+    function pick(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle("on", on);
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute("aria-controls"));
+        if (panel) panel.classList.toggle("on", on);
+      });
+      if (focus) tab.focus();
+      if (tab.scrollIntoView && list.scrollWidth > list.clientWidth) {
+        tab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
+    }
+    tabs.forEach(function (t, i) {
+      t.addEventListener("click", function () { pick(t, false); });
+      t.addEventListener("keydown", function (e) {
+        var n = null;
+        if (e.key === "ArrowDown" || e.key === "ArrowRight") n = (i + 1) % tabs.length;
+        else if (e.key === "ArrowUp" || e.key === "ArrowLeft") n = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === "Home") n = 0;
+        else if (e.key === "End") n = tabs.length - 1;
+        if (n === null) return;
+        e.preventDefault();
+        pick(tabs[n], true);
+      });
+    });
+  });
+
   /* ---- year stamp ------------------------------------------------------ */
 
   var y = document.getElementById("year");

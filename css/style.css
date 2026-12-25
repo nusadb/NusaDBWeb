@@ -508,8 +508,13 @@ html.js .wp-steps li:not(.on) p { display: none; }
 html.js .wp-steps li.on { border-left-color: var(--btn-bg); }
 html.js .wp-steps li.on .wp-n { color: var(--link); }
 html.js .wp-steps li.on b { color: var(--heading); }
+/* a second figure mirrors the first: drawing on the right, steps on the left */
+.wpfig.flip .wp-stage { grid-column: 6 / -1; grid-row: 1; }
+.wpfig.flip .wp-side { grid-column: 1 / span 5; grid-row: 1; padding-left: 0; padding-right: 8px; }
 @media (max-width: 900px) {
-  .wp-stage, .wp-side { grid-column: 1 / -1; }
+  .wp-stage, .wp-side,
+  .wpfig.flip .wp-stage, .wpfig.flip .wp-side { grid-column: 1 / -1; grid-row: auto; }
+  .wpfig.flip .wp-side { padding-right: 0; }
   .wp-side { align-self: start; padding-top: 20px; }
 }
 @media (max-width: 640px) {
@@ -644,19 +649,46 @@ html.js .wp-steps li.on b { color: var(--heading); }
 
 /* all eight drivers open at once, in two columns of six: name and
    package, the install line, how to connect, what it needs, and a sample */
-.drv { columns: 2; column-gap: var(--gap); }
-.drv-item { break-inside: avoid; padding: 14px 0 24px; border-top: 1px solid var(--line-3); }
-.drv-item h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font: 650 16.5px/1.4 var(--sans); color: var(--ink); margin: 0 0 8px; }
-.drv-item h3 code { margin-left: auto; background: none !important; padding: 0; font: 500 13px/1.4 var(--mono); color: var(--ink) !important; }
-.drv-item dl { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 2px 12px; margin: 0 0 12px; font-size: 14px; line-height: 1.55; }
-.drv-item dt { color: var(--ink-3); }
-.drv-item dd { margin: 0; color: var(--ink-2); min-width: 0; }
-.drv-item dd code { background: none !important; padding: 0; font-size: 13px; color: var(--ink) !important; white-space: normal !important; overflow-wrap: anywhere; }
-.drv-item .code { margin: 0; }
-/* the entry heading names the language, so the sample keeps only its copy button */
-.drv-item .code-bar { position: absolute; top: 6px; right: 6px; z-index: 1; min-height: 0; padding: 0; border: 0; background: none; }
-.drv-item .code-bar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.drv-item .code pre { font-size: 12px; line-height: 1.55; padding: 12px 14px; }
+/* Drivers: languages on the left as tabs, the chosen one's install line,
+   settings and example on the right. Without script every panel shows. */
+.drv { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gap); align-items: start; }
+.drv-tabs { grid-column: 1 / span 4; display: none; border-top: 1px solid var(--line-3); }
+html.js .drv-tabs { display: block; }
+.drv-tab {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 12px 12px 14px; margin: 0; border: 0; border-left: 2px solid transparent; border-bottom: 1px solid var(--line);
+  background: none; color: var(--ink-2); font: 600 15px/1.4 var(--sans); text-align: left; cursor: pointer;
+}
+.drv-tab:hover .drv-name { color: var(--heading); }
+.drv-tab.on { border-left-color: var(--btn-bg); }
+.drv-tab.on .drv-name { color: var(--heading); }
+.drv-tab:focus-visible { outline-offset: -2px; }
+.drv-panels { grid-column: 1 / -1; }
+html.js .drv-panels { grid-column: 5 / -1; }
+.drv-panel { padding: 14px 0 28px; border-top: 1px solid var(--line-3); }
+html.js .drv-panel { display: none; padding-top: 0; border-top: 0; }
+html.js .drv-panel.on { display: block; }
+.drv-h { font: 650 16.5px/1.4 var(--sans); color: var(--ink); margin: 0 0 10px; }
+html.js .drv-h { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.drv-panel dl { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 4px 12px; margin: 14px 0 16px; font-size: 14px; line-height: 1.55; }
+.drv-panel dt { color: var(--ink-3); }
+.drv-panel dd { margin: 0; color: var(--ink-2); min-width: 0; }
+.drv-panel dd code { background: none !important; padding: 0; font-size: 13px; color: var(--ink) !important; white-space: normal !important; overflow-wrap: anywhere; }
+.drv-panel .code { margin: 0; position: relative; }
+.drv-panel .code-bar { position: absolute; top: 6px; right: 6px; z-index: 1; min-height: 0; padding: 0; border: 0; background: none; }
+.drv-panel .code-bar span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.drv-panel .code pre { font-size: 12.5px; line-height: 1.6; padding: 14px 16px; }
+.drv-panel .drv-install { background: none; border: 1px solid var(--line-3); }
+.drv-panel .drv-install pre { background: none; color: var(--ink); font: 500 13.5px/1.5 var(--mono); padding: 11px 90px 11px 14px; }
+.drv-note { margin: 0; padding: 11px 14px; border: 1px solid var(--line-3); border-radius: var(--r-sm); font-size: 14px; color: var(--ink-2); }
+.drv-note code { background: none !important; padding: 0; font-size: 13px; color: var(--ink) !important; }
+.drv-panel .drv-install .copy { color: var(--ink-2); border-color: var(--line-3); background: var(--bg); }
+@media (max-width: 900px) {
+  html.js .drv-tabs { grid-column: 1 / -1; display: flex; gap: 4px; overflow-x: auto; border-top: 0; border-bottom: 1px solid var(--line-3); margin-bottom: 18px; scrollbar-width: none; }
+  html.js .drv-tab { width: auto; flex: none; gap: 8px; border-left: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 10px 12px; }
+  html.js .drv-tab.on { border-bottom-color: var(--btn-bg); }
+  html.js .drv-panels { grid-column: 1 / -1; }
+}
 .status { display: inline-block; font: 600 12px/1 var(--sans); padding: 5px 9px; border-radius: 999px; white-space: nowrap; vertical-align: 2px; }
 .status.pub { color: var(--navy); background: var(--pale); }
 .status.src { color: var(--warn); border: 1px solid currentColor; }
@@ -914,7 +946,6 @@ tbody tr:hover td { background: var(--raised); }
   .arch-trait > p { padding-bottom: 12px; }
   .arch-row::before, .arch-row::after, .arch-k::before, .arch-k::after, .arch-lbl { display: none; }
   .arch-legend { margin-left: 0; }
-  .drv { columns: 1; }
   .qa-item { grid-template-columns: minmax(0, 1fr); }
   .qa-item h3, .qa-item p { grid-column: 1 / -1; }
 }
@@ -953,8 +984,6 @@ tbody tr:hover td { background: var(--raised); }
   .flagtable td + td, .mtable td + td { margin-top: 6px; }
   .flagtable .def { float: none; display: block; margin: 2px 0 0; }
   .flagtable .def::before { content: "default "; font-family: var(--sans); }
-  .drv-item h3 code { margin-left: 0; flex-basis: 100%; }
-  .drv-item .code-bar { position: static; min-height: 34px; padding: 2px 6px 2px 14px; border-bottom: 1px solid var(--panel-line); background: var(--panel-bar); }
   .flagtable code.fl { overflow-wrap: anywhere; }
   .flagtable tr.grp { padding: 24px 0 8px; border-bottom: 1px solid var(--line-3); }
   .flagtable tr.grp th { display: block; padding: 0; border: 0; }
